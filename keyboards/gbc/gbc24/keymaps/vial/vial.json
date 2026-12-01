@@ -5,134 +5,134 @@
     },
     "customKeycodes": [
         {
-            "name": "REC_RST",
-            "title": "REC_RST",
-            "shortName": "REC_RST"
+            "name": "BALL_CFG_RST",
+            "title": "トラックボール設定を初期値に戻す",
+            "shortName": "Ball\nRst"
         },
         {
-            "name": "REC_SAVE",
-            "title": "REC_SAVE",
-            "shortName": "REC_SAVE"
+            "name": "BALL_CFG_SAVE",
+            "title": "トラックボール設定をEEPROMに保存",
+            "shortName": "Ball\nSave"
         },
         {
             "name": "CPI_I100",
-            "title": "CPI_I100",
-            "shortName": "CPI_I100"
+            "title": "CPI +100 (max 3500)",
+            "shortName": "CPI\n+100"
         },
         {
             "name": "CPI_D100",
-            "title": "CPI_D100",
-            "shortName": "CPI_D100"
+            "title": "CPI -100 (min 100)",
+            "shortName": "CPI\n-100"
         },
         {
             "name": "CPI_I1K",
-            "title": "CPI_I1K",
-            "shortName": "CPI_I1K"
+            "title": "CPI +1000 (max 3500)",
+            "shortName": "CPI\n+1k"
         },
         {
             "name": "CPI_D1K",
-            "title": "CPI_D1K",
-            "shortName": "CPI_D1K"
+            "title": "CPI -1000 (min 100)",
+            "shortName": "CPI\n-1k"
         },
         {
             "name": "SCRL_TO",
-            "title": "SCRL_TO",
-            "shortName": "SCRL_TO"
+            "title": "スクロールモード トグル",
+            "shortName": "Scrl\nTO"
         },
         {
             "name": "SCRL_MO",
-            "title": "SCRL_MO",
-            "shortName": "SCRL_MO"
+            "title": "押下中スクロールモード",
+            "shortName": "Scrl\nMO"
         },
         {
             "name": "SCRL_DVI",
-            "title": "SCRL_DVI",
-            "shortName": "SCRL_DVI"
+            "title": "スクロール除数 +1 (遅くなる)",
+            "shortName": "Scrl\nDiv+"
         },
         {
             "name": "SCRL_DVD",
-            "title": "SCRL_DVD",
-            "shortName": "SCRL_DVD"
+            "title": "スクロール除数 -1 (速くなる)",
+            "shortName": "Scrl\nDiv-"
         },
         {
             "name": "AML_TO",
-            "title": "AML_TO",
-            "shortName": "AML_TO"
+            "title": "自動マウスレイヤー トグル",
+            "shortName": "AML\nTO"
         },
         {
             "name": "AML_I50",
-            "title": "AML_I50",
-            "shortName": "AML_I50"
+            "title": "自動マウスレイヤー timeout +50ms",
+            "shortName": "AML\n+50"
         },
         {
             "name": "AML_D50",
-            "title": "AML_D50",
-            "shortName": "AML_D50"
+            "title": "自動マウスレイヤー timeout -50ms",
+            "shortName": "AML\n-50"
         },
         {
-            "name": "SSNP_VRT",
-            "title": "SSNP_VRT",
-            "shortName": "SSNP_VRT"
+            "name": "SCRL_SNAP_VRT",
+            "title": "スクロールスナップ: 垂直",
+            "shortName": "Snap\nVert"
         },
         {
-            "name": "SSNP_HOR",
-            "title": "SSNP_HOR",
-            "shortName": "SSNP_HOR"
+            "name": "SCRL_SNAP_HOR",
+            "title": "スクロールスナップ: 水平",
+            "shortName": "Snap\nHorz"
         },
         {
-            "name": "SSNP_FRE",
-            "title": "SSNP_FRE",
-            "shortName": "SSNP_FRE"
+            "name": "SCRL_SNAP_FRE",
+            "title": "スクロールスナップ: 無効 (自由)",
+            "shortName": "Snap\nFree"
         },
         {
             "name": "JOY_DIGI",
-            "title": "JOY_DIGI",
-            "shortName": "JOY_DIGI"
+            "title": "ジョイスティック → デジタル4方向",
+            "shortName": "Joy\nDigi"
         },
         {
             "name": "JOY_MOUS",
-            "title": "JOY_MOUS",
-            "shortName": "JOY_MOUS"
+            "title": "ジョイスティック → マウス",
+            "shortName": "Joy\nMous"
         },
         {
             "name": "JOY_ANLG",
-            "title": "JOY_ANLG",
-            "shortName": "JOY_ANLG"
+            "title": "ジョイスティック → アナログ軸",
+            "shortName": "Joy\nAnlg"
         },
         {
             "name": "JOY_SPD_UP",
-            "title": "JOY_SPD_UP",
-            "shortName": "JOY_SPD_UP"
+            "title": "マウス感度 上げる",
+            "shortName": "Joy\nSpd+"
         },
         {
             "name": "JOY_SPD_DN",
-            "title": "JOY_SPD_DN",
-            "shortName": "JOY_SPD_DN"
+            "title": "マウス感度 下げる",
+            "shortName": "Joy\nSpd-"
         },
         {
             "name": "JOY_DZ_UP",
-            "title": "JOY_DZ_UP",
-            "shortName": "JOY_DZ_UP"
+            "title": "デッドゾーン 広げる",
+            "shortName": "Joy\nDZ+"
         },
         {
             "name": "JOY_DZ_DN",
-            "title": "JOY_DZ_DN",
-            "shortName": "JOY_DZ_DN"
+            "title": "デッドゾーン 狭める",
+            "shortName": "Joy\nDZ-"
         },
         {
             "name": "JOY_DZ_RST",
-            "title": "JOY_DZ_RST",
-            "shortName": "JOY_DZ_RST"
+            "title": "デッドゾーン リセット",
+            "shortName": "Joy\nDZRst"
         },
         {
-            "name": "CFG_SHOW",
-            "title": "CFG_SHOW",
-            "shortName": "CFG_SHOW"
+            "name": "CONFIG_SHOW",
+            "title": "現在の設定値をテキスト出力",
+            "shortName": "Config\nShow"
         },
         {
-            "name": "JOY_CALIB",
-            "title": "JOY_CALIB",
-            "shortName": "JOY_CALIB"
+            "name": "JOY_CALIBRATION",
+            "title": "ジョイスティック キャリブレーション (短押し:開始/確定, 2秒長押し:リセット)",
+            "shortName": "Joy\nCalib"
         }
     ],
     "layouts": {
