@@ -45,6 +45,7 @@
     QUANTUM_LIB_SRC += spi_master.c
     LTO_ENABLE = yes
     OPT_DEFS += -DGBC_CORE_ENABLE
+    TAP_DANCE_ENABLE = yes
 
 書き換え後は通常どおりビルドする:
 
@@ -83,3 +84,18 @@ QMK(Remap/VIA) 版・Vial 版、AVR 版・RP2040 版の 4 構成で機能差を�
 ジョイスティックのキャリブレーション (`JOY_CALIBRATION`) は 4 構成すべてで有効。保存先は EEPROM 末尾の
 16 バイトで、`DYNAMIC_KEYMAP_EEPROM_MAX_ADDR` を同じ量だけ手前に下げて確保している
 (VIA/Vial のマクロバッファが 16 バイト縮むだけで、既存のキーマップ / マクロの位置は変わらない)。
+
+## タップダンス (Vial 版のみ)
+
+タップダンスは Vial 版だけの機能 (VIA/Remap は設定画面がなく非対応) のため、上の「4 構成で機能差を出さない」の例外とする。
+AVR 版はフラッシュが足りないため、構成ごとに次のようにしている。
+
+| 構成 | OLED | タップダンス | 配布物 |
+|---|---|---|---|
+| ジョイスティック (デフォルト) | 有効 | 無効 | `vial_gbc24_joystick_TDoff_OLEDon.hex` |
+| ジョイスティック (選択式) | 無効 | 有効 | `vial_gbc24_joystick_TDon_OLEDoff.hex` |
+| トラックボール | 有効 | 有効 | `vial_gbc24_trackball.hex` |
+
+* デフォルトは OLED 有効。ジョイスティック構成でタップダンスを使う場合は、`rules.mk` の `OLED_ENABLE = no` / `TAP_DANCE_ENABLE = yes` にしてビルドする。
+* トラックボール構成は【B】ブロックの `TAP_DANCE_ENABLE = yes` で有効になる。
+* 実測値 (avr-gcc 7.3.0): ジョイスティック + OLED + タップダンスは 29914/28672 で入らない。OLED のみ 28156、タップダンスのみ 26696、トラックボール + 両方 27864。

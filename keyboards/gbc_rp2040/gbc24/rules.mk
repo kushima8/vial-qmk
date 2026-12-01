@@ -50,7 +50,7 @@ ENCODER_MAP_ENABLE = yes
 
 QMK_SETTINGS = no  # Vial 専用オプション。QMK Settings を有効にすると keycode_config のスタブが外れ AVR に入らなくなる
 
-TAP_DANCE_ENABLE = no
+TAP_DANCE_ENABLE = yes  # タップダンス (Vial 版のみ。VIA/Remap は非対応)。RP2040 はフラッシュに余裕があるため両構成で OLED と両方有効
 COMBO_ENABLE = no  # 4 構成 (QMK/Vial x AVR/RP2040) で機能差を出さないため無効 (AVR のフラッシュ節約も兼ねる)。VIA は非対応、Vial AVR はフラッシュに入らない
 KEY_OVERRIDE_ENABLE = no
 

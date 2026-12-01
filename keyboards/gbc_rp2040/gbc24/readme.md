@@ -87,3 +87,9 @@ QMK(Remap/VIA) 版・Vial 版、AVR 版・RP2040 版の 4 構成で機能差を�
 ジョイスティックのキャリブレーション (`JOY_CALIBRATION`) は 4 構成すべてで有効。保存先は EEPROM 末尾の
 16 バイトで、`DYNAMIC_KEYMAP_EEPROM_MAX_ADDR` を同じ量だけ手前に下げて確保している
 (VIA/Vial のマクロバッファが 16 バイト縮むだけで、既存のキーマップ / マクロの位置は変わらない)。
+
+## タップダンス (Vial 版のみ)
+
+タップダンスは Vial 版だけの機能 (VIA/Remap は設定画面がなく非対応) のため、上の「4 構成で機能差を出さない」の例外とする。
+RP2040 版はフラッシュに余裕があるため、ジョイスティック / トラックボールのどちらの構成でも OLED と両方有効 (`TAP_DANCE_ENABLE = yes`)。
+AVR 版はジョイスティック構成だけ OLED とタップダンスの選択式 (`keyboards/gbc/gbc24/readme.md` 参照)。

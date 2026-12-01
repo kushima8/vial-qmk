@@ -55,6 +55,11 @@ ENCODER_MAP_ENABLE = yes
 
 QMK_SETTINGS = no  # Vial 専用オプション。QMK Settings を有効にすると keycode_config のスタブが外れ AVR に入らなくなる
 
+# タップダンス (Vial 版のみ。VIA/Remap は非対応)。
+# ジョイスティック構成 (デフォルト) は OLED と同時に入るフラッシュがないため無効。
+# トラックボール構成は【B】ブロックで yes にする (OLED と両方有効)。
+# ジョイスティック構成でタップダンスを使う場合は、上の OLED_ENABLE を no にして
+# ここを yes にする (配布物 vial_gbc24_joystick_TDon_OLEDoff.hex。液晶は表示されない)。
 TAP_DANCE_ENABLE = no
 COMBO_ENABLE = no  # 4 構成 (QMK/Vial x AVR/RP2040) で機能差を出さないため無効 (AVR のフラッシュ節約も兼ねる)。VIA は非対応、Vial AVR はフラッシュに入らない
 KEY_OVERRIDE_ENABLE = no
@@ -95,6 +100,8 @@ JOYSTICK_ENABLE = yes
 #QUANTUM_LIB_SRC += spi_master.c
 # gbc.c 使用時のフラグ (gbc24.c 側の軸補正を無効化するために使用)
 #OPT_DEFS += -DGBC_CORE_ENABLE
+# トラックボール構成はフラッシュに余裕があるため、OLED と両方を有効にする
+#TAP_DANCE_ENABLE = yes
 
 # lib/joystick_user is located one level up from the keyboard dir:
 #   keyboards/gbc/
