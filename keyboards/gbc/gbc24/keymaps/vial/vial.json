@@ -6,12 +6,12 @@
     "customKeycodes": [
         {
             "name": "BALL_CFG_RST",
-            "title": "トラックボール設定を初期値に戻す",
+            "title": "Ball Config Reset",
             "shortName": "Ball\nRst"
         },
         {
             "name": "BALL_CFG_SAVE",
-            "title": "トラックボール設定をEEPROMに保存",
+            "title": "Ball Config Save",
             "shortName": "Ball\nSave"
         },
         {
@@ -36,102 +36,102 @@
         },
         {
             "name": "SCRL_TO",
-            "title": "スクロールモード トグル",
+            "title": "Scroll Mode Toggle",
             "shortName": "Scrl\nTO"
         },
         {
             "name": "SCRL_MO",
-            "title": "押下中スクロールモード",
+            "title": "Scroll Mode (while held)",
             "shortName": "Scrl\nMO"
         },
         {
             "name": "SCRL_DVI",
-            "title": "スクロール除数 +1 (遅くなる)",
+            "title": "Scroll Divider +1 (slower)",
             "shortName": "Scrl\nDiv+"
         },
         {
             "name": "SCRL_DVD",
-            "title": "スクロール除数 -1 (速くなる)",
+            "title": "Scroll Divider -1 (faster)",
             "shortName": "Scrl\nDiv-"
         },
         {
             "name": "AML_TO",
-            "title": "自動マウスレイヤー トグル",
+            "title": "Auto Mouse Layer Toggle",
             "shortName": "AML\nTO"
         },
         {
             "name": "AML_I50",
-            "title": "自動マウスレイヤー timeout +50ms",
+            "title": "AML timeout +50ms",
             "shortName": "AML\n+50"
         },
         {
             "name": "AML_D50",
-            "title": "自動マウスレイヤー timeout -50ms",
+            "title": "AML timeout -50ms",
             "shortName": "AML\n-50"
         },
         {
             "name": "SCRL_SNAP_VRT",
-            "title": "スクロールスナップ: 垂直",
+            "title": "Scroll Snap Vertical",
             "shortName": "Snap\nVert"
         },
         {
             "name": "SCRL_SNAP_HOR",
-            "title": "スクロールスナップ: 水平",
+            "title": "Scroll Snap Horizontal",
             "shortName": "Snap\nHorz"
         },
         {
             "name": "SCRL_SNAP_FRE",
-            "title": "スクロールスナップ: 無効 (自由)",
+            "title": "Scroll Snap Free",
             "shortName": "Snap\nFree"
         },
         {
             "name": "JOY_DIGI",
-            "title": "ジョイスティック → デジタル4方向",
+            "title": "Joystick Mode Digital (4-way keys)",
             "shortName": "Joy\nDigi"
         },
         {
             "name": "JOY_MOUS",
-            "title": "ジョイスティック → マウス",
+            "title": "Joystick Mode Mouse",
             "shortName": "Joy\nMous"
         },
         {
             "name": "JOY_ANLG",
-            "title": "ジョイスティック → アナログ軸",
+            "title": "Joystick Mode Analog",
             "shortName": "Joy\nAnlg"
         },
         {
             "name": "JOY_SPD_UP",
-            "title": "マウス感度 上げる",
+            "title": "Joystick Mouse Speed Up",
             "shortName": "Joy\nSpd+"
         },
         {
             "name": "JOY_SPD_DN",
-            "title": "マウス感度 下げる",
+            "title": "Joystick Mouse Speed Down",
             "shortName": "Joy\nSpd-"
         },
         {
             "name": "JOY_DZ_UP",
-            "title": "デッドゾーン 広げる",
+            "title": "Joystick Deadzone Up (less sensitive)",
             "shortName": "Joy\nDZ+"
         },
         {
             "name": "JOY_DZ_DN",
-            "title": "デッドゾーン 狭める",
+            "title": "Joystick Deadzone Down (more sensitive)",
             "shortName": "Joy\nDZ-"
         },
         {
             "name": "JOY_DZ_RST",
-            "title": "デッドゾーン リセット",
+            "title": "Joystick Deadzone Reset",
             "shortName": "Joy\nDZRst"
         },
         {
             "name": "CONFIG_SHOW",
-            "title": "現在の設定値をテキスト出力",
+            "title": "Show Config as Text",
             "shortName": "Config\nShow"
         },
         {
             "name": "JOY_CALIBRATION",
-            "title": "ジョイスティック キャリブレーション (短押し:開始/確定, 2秒長押し:リセット)",
+            "title": "Joystick Calibration (tap: start/set, hold 2s: reset)",
             "shortName": "Joy\nCalib"
         }
     ],

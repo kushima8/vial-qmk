@@ -267,3 +267,9 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #define VIAL_KEYBOARD_UID {0x0C, 0xD3, 0x1D, 0x6D, 0x57, 0x86, 0x04, 0x04}
 #define VIAL_UNLOCK_COMBO_ROWS {0, 0}
 #define VIAL_UNLOCK_COMBO_COLS {0, 1}
+
+/* OLED フォント: 英数字と記号 (0x20-0x7E) だけの 95 文字 (gbc24_font.c)。
+ * 4 構成 (QMK/Vial x AVR/RP2040) 共通。AVR 版のフラッシュ節約のため。 */
+#define OLED_FONT_H "keyboards/gbc/gbc24/gbc24_font.c"
+#define OLED_FONT_START 0x20
+#define OLED_FONT_END 0x7E
