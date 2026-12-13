@@ -133,6 +133,26 @@
             "name": "JOY_CALIBRATION",
             "title": "Joystick Calibration (tap: start/set, hold 2s: reset)",
             "shortName": "Joy\nCalib"
+        },
+        {
+            "name": "JOY_DIAG",
+            "title": "Joystick Diagonal Input (off / angle / axis)",
+            "shortName": "Joy\nDiag"
+        },
+        {
+            "name": "JOY_TH_UP",
+            "title": "Joystick Diagonal Threshold Up (fewer diagonals)",
+            "shortName": "Joy\nT+"
+        },
+        {
+            "name": "JOY_TH_DN",
+            "title": "Joystick Diagonal Threshold Down (more diagonals)",
+            "shortName": "Joy\nT-"
+        },
+        {
+            "name": "JOY_TH_RST",
+            "title": "Joystick Diagonal Threshold Reset (25%)",
+            "shortName": "Joy\nTRst"
         }
     ],
     "layouts": {
