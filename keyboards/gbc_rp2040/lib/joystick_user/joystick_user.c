@@ -923,6 +923,10 @@ static void cleanup_current_mode(void) {
  *   ・スティックを中心に戻す (行キーは押したままでよい。続けて同じ行を打てる)
  *   ・倒したまま行キーを離す
  * 一度も倒さずに行キーを離すと「倒さない」の文字。戻して出したあとに離しても何も出さない。
+ * 行キーを離す前に次の行キーを押したら、前の行キーを離したものとして先に文字を出す。
+ * 前の行キーのあとに押した行キーは、スティックが一度中心に戻ってから倒しを見る
+ * (倒したまま離した直後に次を押しても、残った倒しを拾わない)。
+ * Ctrl / Alt / GUI を押している間は、行キーを押しても何も送らない (ショートカットにしない)。
  * 文字を出した直後の FLICK_GUARD_POLLS 回 (約 0.1 秒) は、スティックの跳ね返りを
  * 拾わないよう倒しを無視する。
  * かなはローマ字で送るので、PC 側はローマ字入力の IME を使う。記号は JIS 配列の位置で送る。
@@ -954,7 +958,7 @@ static void cleanup_current_mode(void) {
 #define FLICK_KEY_MARK    9    /* ゛゜小 / a⇔A */
 #define FLICK_KEY_WA      10   /* わ行 / 記号 */
 #define FLICK_KEY_PUNCT   11   /* 句読点 */
-#define FLICK_WAIT        0x80 /* flick_hold: 離したあと、スティックが中心に戻るのを待っている */
+#define FLICK_WAIT        0x80 /* flick_hold: スティックが中心に戻るのを待っている (離したあと。前の行キーのあとに押したときは行キーと一緒に立つ) */
 #define FLICK_NONE        0xFF
 #define FLICK_GUARD_POLLS 10   /* 文字を出した直後に倒しを無視する回数 (10ms ごと) */
 
@@ -1071,23 +1075,28 @@ bool joy_flick_process(uint16_t keycode, bool pressed) {
         return false;
     }
     uint8_t i = (uint8_t)k;
+    if (pressed && (get_mods() & (MOD_MASK_CTRL | MOD_MASK_ALT | MOD_MASK_GUI))) return true;   /* ショートカットとして送らない */
     if (i == FLICK_KEY_MARK) {   /* ゛゜小 / a⇔A: 直前の 1 文字を消して打ち直す */
         if (pressed && flick_last != FLICK_NONE) {
             tap_code(KC_BSPC);
             flick_out(flick_last, ++flick_last_mark);
         }
-    } else if (pressed) {
-        if (!(flick_hold & 0x7F)) {   /* なし、または中心待ち */
+    } else {
+        uint8_t h = flick_hold & 0x7F;   /* 押している行キー + 1 */
+        /* 離したとき。前の行キーを離す前に次を押したときも、前の文字をここで先に出す */
+        if (pressed ? h : h == i + 1) {
+            flick_hold = FLICK_WAIT;
+            if (flick_tilt || !flick_fired) {
+                flick_emit(h - 1, flick_tilt);   /* 倒したまま離した / 一度も倒さずに離した */
+            }
+        }
+        if (pressed) {
             cleanup_current_mode();   /* デジタルの方向キーは joy_task() の先頭で離れる */
-            flick_hold  = i + 1;
+            /* 前の行キーのあと (中心待ち) なら、スティックが中心に戻ってから倒しを見る */
+            flick_hold |= (uint8_t)(i + 1);
             flick_tilt  = 0;
             flick_guard = 0;
             flick_fired = false;
-        }
-    } else if (flick_hold == i + 1) {
-        flick_hold = FLICK_WAIT;
-        if (flick_tilt || !flick_fired) {
-            flick_emit(i, flick_tilt);   /* 倒したまま離した / 一度も倒さずに離した */
         }
     }
     return true;
@@ -1097,8 +1106,8 @@ bool joy_flick_process(uint16_t keycode, bool pressed) {
  * フリック中で通常の入力を止めるときは true */
 static bool flick_task(uint8_t dirs) {
     if (!flick_hold) return false;
-    if (flick_hold == FLICK_WAIT) {
-        if (!dirs) flick_hold = 0;   /* 中心に戻った。通常の入力に戻す */
+    if (flick_hold & FLICK_WAIT) {
+        if (!dirs) flick_hold &= 0x7F;   /* 中心に戻った (離したあとなら通常の入力に戻す) */
     } else if (flick_guard) {
         flick_guard--;               /* 文字を出した直後は、跳ね返りを拾わない */
     } else if (dirs) {

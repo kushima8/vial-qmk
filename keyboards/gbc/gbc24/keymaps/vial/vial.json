@@ -6,87 +6,87 @@
     "customKeycodes": [
         {
             "name": "BALL_CFG_RST",
-            "title": "Ball Config Reset",
+            "title": "Trackball only",
             "shortName": "Ball\nRst"
         },
         {
             "name": "BALL_CFG_SAVE",
-            "title": "Ball Config Save",
+            "title": "Trackball only",
             "shortName": "Ball\nSave"
         },
         {
             "name": "CPI_I100",
-            "title": "CPI +100",
+            "title": "Trackball only",
             "shortName": "CPI\n+100"
         },
         {
             "name": "CPI_D100",
-            "title": "CPI -100",
+            "title": "Trackball only",
             "shortName": "CPI\n-100"
         },
         {
             "name": "CPI_I1K",
-            "title": "CPI +1000",
+            "title": "Trackball only",
             "shortName": "CPI\n+1k"
         },
         {
             "name": "CPI_D1K",
-            "title": "CPI -1000",
+            "title": "Trackball only",
             "shortName": "CPI\n-1k"
         },
         {
             "name": "SCRL_TO",
-            "title": "Scroll Mode Toggle",
+            "title": "Trackball only",
             "shortName": "Scrl\nTO"
         },
         {
             "name": "SCRL_MO",
-            "title": "Scroll Mode",
+            "title": "Trackball only",
             "shortName": "Scrl\nMO"
         },
         {
             "name": "SCRL_DVI",
-            "title": "Scroll Divider +1",
+            "title": "Trackball only",
             "shortName": "Scrl\nDiv+"
         },
         {
             "name": "SCRL_DVD",
-            "title": "Scroll Divider -1",
+            "title": "Trackball only",
             "shortName": "Scrl\nDiv-"
         },
         {
             "name": "AML_TO",
-            "title": "Auto Mouse Layer Toggle",
+            "title": "Trackball only",
             "shortName": "AML\nTO"
         },
         {
             "name": "AML_I50",
-            "title": "AML timeout +50ms",
+            "title": "Trackball only",
             "shortName": "AML\n+50"
         },
         {
             "name": "AML_D50",
-            "title": "AML timeout -50ms",
+            "title": "Trackball only",
             "shortName": "AML\n-50"
         },
         {
             "name": "SCRL_SNAP_VRT",
-            "title": "Scroll Snap Vertical",
+            "title": "Trackball only",
             "shortName": "Snap\nVert"
         },
         {
             "name": "SCRL_SNAP_HOR",
-            "title": "Scroll Snap Horizontal",
+            "title": "Trackball only",
             "shortName": "Snap\nHorz"
         },
         {
             "name": "SCRL_SNAP_FRE",
-            "title": "Scroll Snap Free",
+            "title": "Trackball only",
             "shortName": "Snap\nFree"
         },
         {
             "name": "JOY_DIGI",
-            "title": "Joystick Mode Digital",
+            "title": "Joystick Mode Digital (4-way keys)",
             "shortName": "Joy\nDigi"
         },
         {
@@ -131,12 +131,12 @@
         },
         {
             "name": "JOY_CALIBRATION",
-            "title": "Joystick Calibration",
+            "title": "Joystick Calibration (tap: start/set, hold 2s: reset)",
             "shortName": "Joy\nCalib"
         },
         {
             "name": "JOY_DIAG",
-            "title": "Joystick Diagonal Input",
+            "title": "Joystick Diagonal Input (off / angle / axis)",
             "shortName": "Joy\nDiag"
         },
         {
@@ -151,7 +151,7 @@
         },
         {
             "name": "JOY_TH_RST",
-            "title": "Joystick Diagonal Threshold Reset",
+            "title": "Joystick Diagonal Threshold Reset (25%)",
             "shortName": "Joy\nTRst"
         },
         {
