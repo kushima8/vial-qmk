@@ -765,10 +765,14 @@ static uint8_t compute_dirs(uint16_t x, uint16_t y) {
     return dirs;
 }
 
+static uint8_t flick_hold;               /* フリック入力 (下の「フリック入力」を参照) */
+static bool    flick_task(uint8_t dirs);
+
 static void process_digital(uint16_t x, uint16_t y) {
     reset_analog_axes();
 
     uint8_t dirs = compute_dirs(x, y);
+    if (flick_task(dirs)) return;   /* フリック入力中は方向キーを出さない */
     if (dirs == joy.last_dirs) return;
 
     /* 離れた方向を先に離してから、新しく加わった方向を押す */
@@ -909,6 +913,212 @@ static void cleanup_current_mode(void) {
 /* ============================================================
  * 公開 API
  * ============================================================ */
+
+/* ============================================================
+ * フリック入力
+ *
+ * スマホの 12 キーと同じ並びを、Remap の「User 0」〜「User 11」(QK_USER_0 〜 11) で作る。
+ * 行キーを押したままスティックを倒し、次のどちらかで倒した方向の文字を送る
+ * (倒さない / 左 / 上 / 右 / 下)。
+ *   ・スティックを中心に戻す (行キーは押したままでよい。続けて同じ行を打てる)
+ *   ・倒したまま行キーを離す
+ * 一度も倒さずに行キーを離すと「倒さない」の文字。戻して出したあとに離しても何も出さない。
+ * 文字を出した直後の FLICK_GUARD_POLLS 回 (約 0.1 秒) は、スティックの跳ね返りを
+ * 拾わないよう倒しを無視する。
+ * かなはローマ字で送るので、PC 側はローマ字入力の IME を使う。記号は JIS 配列の位置で送る。
+ *
+ *            かな            英字 (下は数字)
+ *   User 0   あ行            @ - _ /  1
+ *   User 1   か行            ABC      2
+ *   User 2   さ行            DEF      3
+ *   User 3   た行            GHI      4
+ *   User 4   な行            JKL      5
+ *   User 5   は行            MNO      6
+ *   User 6   ま行            PQRS     7
+ *   User 7   や （ ゆ ） よ  TUV      8
+ *   User 8   ら行            WXYZ     9
+ *   User 9   ゛゜小          a⇔A      (直前の 1 文字を消して打ち直す)
+ *   User 10  わ を ん ー 〜  ' " : ;  0
+ *   User 11  、 。 ? ! …     . , ? !
+ *
+ * かな ⇔ 英字 は FLICK_AA キー (gbc24.h) で切り替える。切り替えと同時に
+ * 「かな」(KC_LNG1) / 「英数」(KC_LNG2) も送り、IME をそろえる。電源を入れた直後は かな。
+ *
+ * 行キーを押している間と、離したあとスティックが中心に戻るまでは、
+ * スティックの通常の入力 (デジタル / マウス / アナログ) を出さない。
+ * その間の方向判定はデジタルモードの処理 (process_digital) を使う。
+ * ============================================================ */
+
+#define FLICK_KEY_COUNT   12
+#define FLICK_KEY_YA      7
+#define FLICK_KEY_MARK    9    /* ゛゜小 / a⇔A */
+#define FLICK_KEY_WA      10   /* わ行 / 記号 */
+#define FLICK_KEY_PUNCT   11   /* 句読点 */
+#define FLICK_WAIT        0x80 /* flick_hold: 離したあと、スティックが中心に戻るのを待っている */
+#define FLICK_NONE        0xFF
+#define FLICK_GUARD_POLLS 10   /* 文字を出した直後に倒しを無視する回数 (10ms ごと) */
+
+static uint8_t flick_hold;                  /* 押している行キー + 1 (0 = なし、FLICK_WAIT = 中心待ち) */
+static uint8_t flick_alpha;                 /* 0 かな / 1 英字 */
+static uint8_t flick_last = FLICK_NONE;     /* 直前の 1 文字 (行 or グループ << 3 | 方向) */
+static uint8_t flick_last_mark;             /* 直前の 1 文字の濁点などの段階 */
+static uint8_t flick_tilt;                  /* 行キーを押している間に倒した方向 (joy_dir_t、0 = 倒していない) */
+static uint8_t flick_guard;                 /* 文字を出した直後。0 になるまで倒しを無視する */
+static bool    flick_fired;                 /* この押下の間に、戻して文字を出した (離しても出さない) */
+
+/* 行ごとの子音 (あ〜ら行)、濁点の子音 (KC_X = 小文字)、段の母音。すべてキーコード */
+static const uint8_t flick_cons[] PROGMEM  = { KC_NO, KC_K, KC_S, KC_T, KC_N, KC_H, KC_M, KC_Y, KC_R };
+static const uint8_t flick_dak[] PROGMEM   = { KC_X, KC_G, KC_Z, KC_D, KC_NO, KC_B, KC_NO, KC_X, KC_NO };
+static const uint8_t flick_vowel[] PROGMEM = { KC_A, KC_I, KC_U, KC_E, KC_O };
+/* 記号 (JIS 配列)。並びは 倒さない / 左 / 上 / 右 / 下。bit6 = Shift。
+ * 0xF0 以上は 2 つのキーを続けて送る (flick_pair の何組目か)。 */
+#define FS(kc) ((kc) | 0x40)
+static const uint8_t flick_sym[6][5] PROGMEM = {
+    { KC_COMM, KC_DOT, FS(KC_SLSH), FS(KC_1), 0xF0 },          /* 0 かな User 11: 、 。 ? ! … */
+    { KC_DOT, KC_COMM, FS(KC_SLSH), FS(KC_1), KC_NO },         /* 1 英字 User 11: . , ? !     */
+    { 0xF3, 0xF2, 0xF1, KC_MINS, FS(KC_EQL) },                 /* 2 かな User 10: わ を ん ー 〜 */
+    { FS(KC_7), FS(KC_2), KC_QUOT, KC_SCLN, KC_0 },            /* 3 英字 User 10: ' " : ; 0   */
+    { KC_NO, FS(KC_8), KC_NO, FS(KC_9), KC_NO },               /* 4 かな User 7 : (や) （ (ゆ) ） (よ) */
+    { KC_LBRC, KC_MINS, FS(KC_INT1), KC_SLSH, KC_1 },          /* 5 英字 User 0 : @ - _ / 1   */
+};
+static const uint8_t flick_pair[4][2] PROGMEM = {
+    { KC_Z, KC_DOT },   /* … (ローマ字入力の「z.」) */
+    { KC_N, KC_N },     /* ん */
+    { KC_W, KC_O },     /* を */
+    { KC_W, KC_A },     /* わ */
+};
+
+static void flick_tap(uint8_t kc, bool shift) {
+    if (shift) register_code(KC_LSFT);
+    tap_code(kc);
+    if (shift) unregister_code(KC_LSFT);
+}
+
+/* 文字を 1 つ出す (code = 行 or グループ << 3 | 方向、mark = 濁点などの段階)。何も出さなければ false */
+static bool flick_out(uint8_t code, uint8_t mark) {
+    uint8_t row = code >> 3;
+    uint8_t d   = code & 7;
+    if (flick_alpha) {   /* row 0〜7 = ABC〜WXYZ、d 0〜3 = 何文字目か */
+        uint8_t n = (row == 5 || row == 7) ? 4 : 3;   /* PQRS と WXYZ は 4 文字 */
+        if (d >= n) return false;
+        flick_tap((uint8_t)(KC_A + row * 3 + (row > 5) + d), mark & 1);
+        return true;
+    }
+    /* row 0〜8 = あ〜ら行、d 0〜4 = あ〜お段 */
+    uint8_t c = pgm_read_byte(&flick_cons[row]);
+    uint8_t a = pgm_read_byte(&flick_dak[row]);
+    if (a) {
+        uint8_t n = (c == KC_H || (c == KC_T && d == 2)) ? 3 : 2;   /* は行と「つ」は 3 段階、ほかは 2 段階 */
+        while (mark >= n) mark -= n;
+        if (mark) {
+            if (a == KC_X || (n == 3 && c == KC_T && mark == 1)) tap_code(KC_X);   /* 小文字 */
+            else if (mark == 2 && c == KC_H) c = KC_P;
+            else c = a;
+        }
+    }
+    tap_code(c);   /* あ行は KC_NO (何も出ない) */
+    tap_code(pgm_read_byte(&flick_vowel[d]));
+    return true;
+}
+
+/* 行キー i (0〜11、゛゜小 以外) を方向 dir (joy_dir_t) で 1 文字出す */
+static void flick_emit(uint8_t i, uint8_t dir) {
+    uint8_t d = dir ? (uint8_t)((dir & 3) + 1) : 0;   /* 0 中心 / 1 左 / 2 上 / 3 右 / 4 下 */
+    uint8_t t = FLICK_NONE;                           /* 記号の表の行 */
+    flick_last = FLICK_NONE;
+    if (i >= FLICK_KEY_WA) {
+        t = (uint8_t)((i == FLICK_KEY_WA ? 2 : 0) + flick_alpha);   /* わ / 句読点のキーは全部表から出す */
+    } else if (flick_alpha ? (i == 0) : (i == FLICK_KEY_YA && (d & 1))) {
+        t = (uint8_t)(4 + flick_alpha);
+    }
+    if (t != FLICK_NONE) {
+        uint8_t kc = pgm_read_byte(&flick_sym[t][d]);
+        if (kc >= 0xF0) {
+            const uint8_t *p = flick_pair[kc & 3];
+            tap_code(pgm_read_byte(p));
+            kc = pgm_read_byte(p + 1);
+        }
+        flick_tap(kc & (uint8_t)~0x40, kc & 0x40);
+        return;
+    }
+    if (flick_alpha) {
+        if (d == 4) {   /* 英字の下 = 数字 2〜9 (゛゜小 の対象にしない) */
+            tap_code((uint8_t)(KC_1 + i));
+            return;
+        }
+        i--;   /* か〜ら = ABC〜WXYZ */
+    }
+    uint8_t code = (uint8_t)(i << 3 | d);
+    if (flick_out(code, 0)) {
+        flick_last      = code;
+        flick_last_mark = 0;
+    }
+}
+
+/* かな ⇔ 英字 の切替 (FLICK_AA キーを押したとき) */
+void joy_flick_toggle(void) {
+    flick_alpha ^= 1;
+    flick_last = FLICK_NONE;
+    tap_code((uint8_t)(KC_LNG1 + flick_alpha));   /* かな = KC_LNG1、英数 = KC_LNG2 */
+}
+
+/* キー入力の処理 (gbc24.c の process_record_kb から press / release の両方で呼ぶ)。処理したら true */
+bool joy_flick_process(uint16_t keycode, bool pressed) {
+    uint16_t k = keycode - QK_USER;
+    if (k >= FLICK_KEY_COUNT) {
+        /* ほかのキーを押したら、゛゜小 で打ち直す対象をなくす (BS やカーソル移動のあとに誤って消さない) */
+        if (pressed) flick_last = FLICK_NONE;
+        return false;
+    }
+    uint8_t i = (uint8_t)k;
+    if (i == FLICK_KEY_MARK) {   /* ゛゜小 / a⇔A: 直前の 1 文字を消して打ち直す */
+        if (pressed && flick_last != FLICK_NONE) {
+            tap_code(KC_BSPC);
+            flick_out(flick_last, ++flick_last_mark);
+        }
+    } else if (pressed) {
+        if (!(flick_hold & 0x7F)) {   /* なし、または中心待ち */
+            cleanup_current_mode();   /* デジタルの方向キーは joy_task() の先頭で離れる */
+            flick_hold  = i + 1;
+            flick_tilt  = 0;
+            flick_guard = 0;
+            flick_fired = false;
+        }
+    } else if (flick_hold == i + 1) {
+        flick_hold = FLICK_WAIT;
+        if (flick_tilt || !flick_fired) {
+            flick_emit(i, flick_tilt);   /* 倒したまま離した / 一度も倒さずに離した */
+        }
+    }
+    return true;
+}
+
+/* 周期処理 (process_digital から呼ぶ。dirs = いま倒している方向の印、joy.last_dir = その主の方向)。
+ * フリック中で通常の入力を止めるときは true */
+static bool flick_task(uint8_t dirs) {
+    if (!flick_hold) return false;
+    if (flick_hold == FLICK_WAIT) {
+        if (!dirs) flick_hold = 0;   /* 中心に戻った。通常の入力に戻す */
+    } else if (flick_guard) {
+        flick_guard--;               /* 文字を出した直後は、跳ね返りを拾わない */
+    } else if (dirs) {
+        flick_tilt = joy.last_dir;   /* 最後に倒していた方向を覚える */
+    } else if (flick_tilt) {         /* 倒してから中心に戻した: その方向の文字を出す */
+        uint8_t dir = flick_tilt;
+        flick_tilt  = 0;
+        flick_fired = true;
+        flick_guard = FLICK_GUARD_POLLS;
+        flick_emit(flick_hold - 1, dir);
+    }
+    return true;
+}
+
+/* GBC24 Viewer 向けの状態 (状態応答の [15]。gbc24.h の「GBC24 Viewer プロトコル」を参照)
+ *   bit7 = 英字 (0 = かな)、bit4-6 = 倒している方向 (0 なし / 1 上 / 2 右 / 3 下 / 4 左)、
+ *   bit0-3 = 押している行キー + 1 (0 = なし。User 0 が 1) */
+uint8_t joy_flick_state(void) {
+    return (uint8_t)(flick_alpha << 7 | flick_tilt << 4 | (flick_hold & 0x0F));
+}
 
 /* 起動時 (と長押しリセット時) の中心自動取得: 複数回サンプリングして平均を
  * センター値とする。約 32ms ブロックする。 */
@@ -1123,7 +1333,7 @@ void joy_task(void) {
         release_last_dir();
     }
 
-    uint16_t interval = (joy.cal_phase != JOY_CAL_PHASE_IDLE) ? JOY_POLL_INTERVAL_MS
+    uint16_t interval = (joy.cal_phase != JOY_CAL_PHASE_IDLE || flick_hold) ? JOY_POLL_INTERVAL_MS
                       : (joy.mode == JOY_MODE_MOUSE)  ? JOY_MOUSE_POLL_INTERVAL_MS
                       : (joy.mode == JOY_MODE_ANALOG) ? JOY_ANALOG_POLL_INTERVAL_MS
                                                       : JOY_POLL_INTERVAL_MS;
@@ -1143,7 +1353,8 @@ void joy_task(void) {
         return;
     }
 
-    switch (joy.mode) {
+    /* フリック入力中は、どのモードでもデジタルの方向判定だけを行う */
+    switch (flick_hold ? JOY_MODE_DIGITAL : joy.mode) {
         case JOY_MODE_DIGITAL: process_digital(x, y); break;
         case JOY_MODE_MOUSE:   process_mouse(x, y, elapsed); break;
         case JOY_MODE_ANALOG:  process_analog(x, y);  break;
