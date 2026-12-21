@@ -32,5 +32,9 @@ endif
 # Generate Vial layout definition header from JSON
 $(QUANTUM_DIR)/vial.c: $(INTERMEDIATE_OUTPUT)/src/vial_generated_keyboard_definition.h
 
-$(INTERMEDIATE_OUTPUT)/src/vial_generated_keyboard_definition.h: $(KEYMAP_PATH)/vial.json
-	python3 util/vial_generate_definition.py $(KEYMAP_PATH)/vial.json $(INTERMEDIATE_OUTPUT)/src/vial_generated_keyboard_definition.h
+# キーボード側の rules.mk で VIAL_JSON を指定すると、その定義ファイルを使う (指定がなければキーマップの vial.json)。
+# 定義ファイルを切り替えたときに前の内容が残らないよう、ビルドのたびに作り直す。
+VIAL_JSON ?= $(KEYMAP_PATH)/vial.json
+.PHONY: vial_definition_always
+$(INTERMEDIATE_OUTPUT)/src/vial_generated_keyboard_definition.h: $(VIAL_JSON) vial_definition_always
+	python3 util/vial_generate_definition.py $(VIAL_JSON) $(INTERMEDIATE_OUTPUT)/src/vial_generated_keyboard_definition.h

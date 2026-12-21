@@ -91,6 +91,8 @@ JOYSTICK_ENABLE = yes
 #QUANTUM_LIB_SRC += spi_master.c
 # gbc.c 使用時のフラグ (gbc24.c 側の軸補正を無効化するために使用)
 #OPT_DEFS += -DGBC_CORE_ENABLE
+# Vial の定義ファイル (独自キーの説明文) をトラックボール用にする
+#VIAL_JSON = $(KEYMAP_PATH)/vial_trackball.json
 
 # lib/joystick_user is located one level up from the keyboard dir:
 #   keyboards/gbc_rp2040/

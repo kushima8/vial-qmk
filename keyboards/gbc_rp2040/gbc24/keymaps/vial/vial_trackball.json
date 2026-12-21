@@ -1,0 +1,245 @@
+{
+    "matrix": {
+        "rows": 5,
+        "cols": 8
+    },
+    "customKeycodes": [
+        {
+            "name": "BALL_CFG_RST",
+            "title": "Ball Config Reset",
+            "shortName": "Ball\nRst"
+        },
+        {
+            "name": "BALL_CFG_SAVE",
+            "title": "Ball Config Save",
+            "shortName": "Ball\nSave"
+        },
+        {
+            "name": "CPI_I100",
+            "title": "CPI +100 (max 3500)",
+            "shortName": "CPI\n+100"
+        },
+        {
+            "name": "CPI_D100",
+            "title": "CPI -100 (min 100)",
+            "shortName": "CPI\n-100"
+        },
+        {
+            "name": "CPI_I1K",
+            "title": "CPI +1000 (max 3500)",
+            "shortName": "CPI\n+1k"
+        },
+        {
+            "name": "CPI_D1K",
+            "title": "CPI -1000 (min 100)",
+            "shortName": "CPI\n-1k"
+        },
+        {
+            "name": "SCRL_TO",
+            "title": "Scroll Mode Toggle",
+            "shortName": "Scrl\nTO"
+        },
+        {
+            "name": "SCRL_MO",
+            "title": "Scroll Mode (while held)",
+            "shortName": "Scrl\nMO"
+        },
+        {
+            "name": "SCRL_DVI",
+            "title": "Scroll Divider +1 (slower)",
+            "shortName": "Scrl\nDiv+"
+        },
+        {
+            "name": "SCRL_DVD",
+            "title": "Scroll Divider -1 (faster)",
+            "shortName": "Scrl\nDiv-"
+        },
+        {
+            "name": "AML_TO",
+            "title": "Auto Mouse Layer Toggle",
+            "shortName": "AML\nTO"
+        },
+        {
+            "name": "AML_I50",
+            "title": "AML timeout +50ms",
+            "shortName": "AML\n+50"
+        },
+        {
+            "name": "AML_D50",
+            "title": "AML timeout -50ms",
+            "shortName": "AML\n-50"
+        },
+        {
+            "name": "SCRL_SNAP_VRT",
+            "title": "Scroll Snap Vertical",
+            "shortName": "Snap\nVert"
+        },
+        {
+            "name": "SCRL_SNAP_HOR",
+            "title": "Scroll Snap Horizontal",
+            "shortName": "Snap\nHorz"
+        },
+        {
+            "name": "SCRL_SNAP_FRE",
+            "title": "Scroll Snap Free",
+            "shortName": "Snap\nFree"
+        },
+        {
+            "name": "JOY_DIGI",
+            "title": "Joystick only",
+            "shortName": "Joy\nDigi"
+        },
+        {
+            "name": "JOY_MOUS",
+            "title": "Joystick only",
+            "shortName": "Joy\nMous"
+        },
+        {
+            "name": "JOY_ANLG",
+            "title": "Joystick only",
+            "shortName": "Joy\nAnlg"
+        },
+        {
+            "name": "JOY_SPD_UP",
+            "title": "Joystick only",
+            "shortName": "Joy\nSpd+"
+        },
+        {
+            "name": "JOY_SPD_DN",
+            "title": "Joystick only",
+            "shortName": "Joy\nSpd-"
+        },
+        {
+            "name": "JOY_DZ_UP",
+            "title": "Joystick only",
+            "shortName": "Joy\nDZ+"
+        },
+        {
+            "name": "JOY_DZ_DN",
+            "title": "Joystick only",
+            "shortName": "Joy\nDZ-"
+        },
+        {
+            "name": "JOY_DZ_RST",
+            "title": "Joystick only",
+            "shortName": "Joy\nDZRst"
+        },
+        {
+            "name": "CONFIG_SHOW",
+            "title": "Show Config as Text",
+            "shortName": "Config\nShow"
+        },
+        {
+            "name": "JOY_CALIBRATION",
+            "title": "Joystick only",
+            "shortName": "Joy\nCalib"
+        },
+        {
+            "name": "JOY_DIAG",
+            "title": "Joystick only",
+            "shortName": "Joy\nDiag"
+        },
+        {
+            "name": "JOY_TH_UP",
+            "title": "Joystick only",
+            "shortName": "Joy\nT+"
+        },
+        {
+            "name": "JOY_TH_DN",
+            "title": "Joystick only",
+            "shortName": "Joy\nT-"
+        },
+        {
+            "name": "JOY_TH_RST",
+            "title": "Joystick only",
+            "shortName": "Joy\nTRst"
+        },
+        {
+            "name": "FLICK_AA",
+            "title": "Joystick only",
+            "shortName": "Flick\nAa"
+        }
+    ],
+    "layouts": {
+        "keymap": [
+            [
+                "0,0",
+                "0,1",
+                "0,2",
+                "0,3",
+                "1,0",
+                "1,1",
+                "1,2"
+            ],
+            [
+                "1,3",
+                "2,0",
+                "2,1",
+                "2,2",
+                "2,3",
+                "3,0",
+                "3,1"
+            ],
+            [
+                {
+                    "x": 0.5,
+                    "w": 1.5
+                },
+                "3,2",
+                "3,3",
+                "0,4",
+                "0,5",
+                {
+                    "w": 1.5
+                },
+                "0,6",
+                {
+                    "x": 2.25
+                },
+                "1,7"
+            ],
+            [
+                {
+                    "x": 1.5,
+                    "w": 1.5
+                },
+                "0,7",
+                "1,4",
+                {
+                    "w": 1.5
+                },
+                "1,5",
+                {
+                    "x": 2.25
+                },
+                "2,5",
+                "4,3",
+                "2,6"
+            ],
+            [
+                {
+                    "x": 6.5,
+                    "h": 1.5
+                },
+                "4,0",
+                {
+                    "x": 1.25
+                },
+                "3,4"
+            ],
+            [
+                {
+                    "y": 0.5,
+                    "x": 7.5
+                },
+                "4,1",
+                {
+                    "x": 1.25
+                },
+                "0,0\n\n\n\n\n\n\n\n\ne",
+                "0,1\n\n\n\n\n\n\n\n\ne",
+                "4,2"
+            ]
+        ]
+    }
+}

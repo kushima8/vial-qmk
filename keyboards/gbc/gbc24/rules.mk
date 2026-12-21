@@ -103,6 +103,8 @@ JOYSTICK_ENABLE = yes
 #QUANTUM_LIB_SRC += spi_master.c
 # gbc.c 使用時のフラグ (gbc24.c 側の軸補正を無効化するために使用)
 #OPT_DEFS += -DGBC_CORE_ENABLE
+# Vial の定義ファイル (独自キーの説明文) をトラックボール用にする
+#VIAL_JSON = $(KEYMAP_PATH)/vial_trackball.json
 # トラックボール構成はフラッシュに余裕があるため、OLED と両方を有効にする
 #TAP_DANCE_ENABLE = yes
 
