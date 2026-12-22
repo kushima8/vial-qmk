@@ -138,7 +138,8 @@ void    joy_viewer_config(uint8_t *p);
 void    joy_viewer_info(uint8_t *p);   /* 設定値の範囲 (18 バイト) */
 
 /* ---- フリック入力 ----
- * Remap の User 0〜11 (QK_USER_0〜11) をスマホの 12 キーとして扱う。
+ * 行キー 12 個をスマホの 12 キーとして扱う
+ * (Remap は User 0〜11 = QK_USER_0〜11、Vial は Flick Aa の後ろの 12 個 = 0x7E1F〜0x7E2A)。
  * joy_flick_process() は process_record_kb から press / release の両方で呼ぶ (処理したら true)。
  * joy_flick_toggle() は かな ⇔ 英字 の切替 (gbc24.h の FLICK_AA を押したとき)。
  * joy_flick_state() は GBC24 Viewer 向け (状態応答の [15])。

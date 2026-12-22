@@ -369,7 +369,7 @@ bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
     }
 #endif
 #ifdef JOYSTICK_ENABLE
-    /* フリック入力の行キー (User 0〜11)。press / release の両方を渡す */
+    /* フリック入力の行キー。press / release の両方を渡す */
     if (joy_flick_process(keycode, record->event.pressed)) {
         return false;
     }

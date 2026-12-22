@@ -5,159 +5,176 @@
     },
     "customKeycodes": [
         {
-            "name": "BALL_CFG_RST",
             "title": "Trackball only",
             "shortName": "Ball\nRst"
         },
         {
-            "name": "BALL_CFG_SAVE",
             "title": "Trackball only",
             "shortName": "Ball\nSave"
         },
         {
-            "name": "CPI_I100",
             "title": "Trackball only",
             "shortName": "CPI\n+100"
         },
         {
-            "name": "CPI_D100",
             "title": "Trackball only",
             "shortName": "CPI\n-100"
         },
         {
-            "name": "CPI_I1K",
             "title": "Trackball only",
             "shortName": "CPI\n+1k"
         },
         {
-            "name": "CPI_D1K",
             "title": "Trackball only",
             "shortName": "CPI\n-1k"
         },
         {
-            "name": "SCRL_TO",
             "title": "Trackball only",
             "shortName": "Scrl\nTO"
         },
         {
-            "name": "SCRL_MO",
             "title": "Trackball only",
             "shortName": "Scrl\nMO"
         },
         {
-            "name": "SCRL_DVI",
             "title": "Trackball only",
             "shortName": "Scrl\nDiv+"
         },
         {
-            "name": "SCRL_DVD",
             "title": "Trackball only",
             "shortName": "Scrl\nDiv-"
         },
         {
-            "name": "AML_TO",
             "title": "Trackball only",
             "shortName": "AML\nTO"
         },
         {
-            "name": "AML_I50",
             "title": "Trackball only",
             "shortName": "AML\n+50"
         },
         {
-            "name": "AML_D50",
             "title": "Trackball only",
             "shortName": "AML\n-50"
         },
         {
-            "name": "SCRL_SNAP_VRT",
             "title": "Trackball only",
             "shortName": "Snap\nVert"
         },
         {
-            "name": "SCRL_SNAP_HOR",
             "title": "Trackball only",
             "shortName": "Snap\nHorz"
         },
         {
-            "name": "SCRL_SNAP_FRE",
             "title": "Trackball only",
             "shortName": "Snap\nFree"
         },
         {
-            "name": "JOY_DIGI",
             "title": "Joystick Mode Digital (4-way keys)",
             "shortName": "Joy\nDigi"
         },
         {
-            "name": "JOY_MOUS",
             "title": "Joystick Mode Mouse",
             "shortName": "Joy\nMous"
         },
         {
-            "name": "JOY_ANLG",
             "title": "Joystick Mode Analog",
             "shortName": "Joy\nAnlg"
         },
         {
-            "name": "JOY_SPD_UP",
             "title": "Joystick Mouse Speed Up",
             "shortName": "Joy\nSpd+"
         },
         {
-            "name": "JOY_SPD_DN",
             "title": "Joystick Mouse Speed Down",
             "shortName": "Joy\nSpd-"
         },
         {
-            "name": "JOY_DZ_UP",
             "title": "Joystick Deadzone Up (less sensitive)",
             "shortName": "Joy\nDZ+"
         },
         {
-            "name": "JOY_DZ_DN",
             "title": "Joystick Deadzone Down (more sensitive)",
             "shortName": "Joy\nDZ-"
         },
         {
-            "name": "JOY_DZ_RST",
             "title": "Joystick Deadzone Reset",
             "shortName": "Joy\nDZRst"
         },
         {
-            "name": "CONFIG_SHOW",
             "title": "Show Config as Text",
             "shortName": "Config\nShow"
         },
         {
-            "name": "JOY_CALIBRATION",
             "title": "Joystick Calibration (tap: start/set, hold 2s: reset)",
             "shortName": "Joy\nCalib"
         },
         {
-            "name": "JOY_DIAG",
             "title": "Joystick Diagonal Input (off / angle / axis)",
             "shortName": "Joy\nDiag"
         },
         {
-            "name": "JOY_TH_UP",
             "title": "Joystick Diagonal Threshold Up (fewer diagonals)",
             "shortName": "Joy\nT+"
         },
         {
-            "name": "JOY_TH_DN",
             "title": "Joystick Diagonal Threshold Down (more diagonals)",
             "shortName": "Joy\nT-"
         },
         {
-            "name": "JOY_TH_RST",
             "title": "Joystick Diagonal Threshold Reset (25%)",
             "shortName": "Joy\nTRst"
         },
         {
-            "name": "FLICK_AA",
             "title": "Flick Kana/ABC",
             "shortName": "Flick\nAa"
+        },
+        {
+            "title": "Flick @-_/",
+            "shortName": "あ"
+        },
+        {
+            "title": "Flick ABC",
+            "shortName": "か"
+        },
+        {
+            "title": "Flick DEF",
+            "shortName": "さ"
+        },
+        {
+            "title": "Flick GHI",
+            "shortName": "た"
+        },
+        {
+            "title": "Flick JKL",
+            "shortName": "な"
+        },
+        {
+            "title": "Flick MNO",
+            "shortName": "は"
+        },
+        {
+            "title": "Flick PQRS",
+            "shortName": "ま"
+        },
+        {
+            "title": "Flick TUV",
+            "shortName": "や"
+        },
+        {
+            "title": "Flick WXYZ",
+            "shortName": "ら"
+        },
+        {
+            "title": "Flick a/A",
+            "shortName": "゛゜小"
+        },
+        {
+            "title": "Flick '\":;",
+            "shortName": "わ"
+        },
+        {
+            "title": "Flick .,?!",
+            "shortName": "、。?!"
         }
     ],
     "layouts": {

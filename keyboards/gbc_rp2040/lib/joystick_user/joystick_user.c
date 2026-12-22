@@ -919,7 +919,11 @@ static void cleanup_current_mode(void) {
 /* ============================================================
  * フリック入力
  *
- * スマホの 12 キーと同じ並びを、Remap の「User 0」〜「User 11」(QK_USER_0 〜 11) で作る。
+ * スマホの 12 キーと同じ並びを、行キー 12 個 (FLICK_KEY_FIRST から) で作る。
+ *   QMK 版 (Remap): 「User 0」〜「User 11」(QK_USER_0 〜 11)
+ *   Vial 版: 「User」タブの Flick Aa の後ろの 12 個 (QK_KB_30 の次から。0x7E1F 〜 0x7E2A)。
+ *            Vial は QK_USER を一覧に出さないので、vial.json の customKeycodes に並べられる番号を使う
+ * 以下の User 0 〜 11 は、どちらの版でも行キーの 1 個目 〜 12 個目のこと。
  * 行キーを押したままスティックを倒し、次のどちらかで倒した方向の文字を送る
  * (倒さない / 左 / 上 / 右 / 下)。
  *   ・スティックを中心に戻す (行キーは押したままでよい。続けて同じ行を打てる)
@@ -943,7 +947,7 @@ static void cleanup_current_mode(void) {
  *   User 6   ま行            PQRS     7
  *   User 7   や （ ゆ ） よ  TUV      8
  *   User 8   ら行            WXYZ     9
- *   User 9   ゛゜小          a⇔A      (直前の 1 文字を消して打ち直す)
+ *   User 9   ゛゜小          a⇔A      (直前の 1 文字を消して打ち直す。う → ぅ → ゔ、わ → ゎ も)
  *   User 10  わ を ん ー 〜  ' " : ;  0
  *   User 11  、 。 ? ! …     . , ? !
  *
@@ -955,6 +959,11 @@ static void cleanup_current_mode(void) {
  * その間の方向判定はデジタルモードの処理 (process_digital) を使う。
  * ============================================================ */
 
+#ifdef VIAL_ENABLE
+#    define FLICK_KEY_FIRST (QK_KB + 31)   /* vial.json の customKeycodes の 32 個目 (FLICK_AA の次) */
+#else
+#    define FLICK_KEY_FIRST QK_USER        /* Remap の User 0 */
+#endif
 #define FLICK_KEY_COUNT   12
 #define FLICK_KEY_YA      7
 #define FLICK_KEY_MARK    9    /* ゛゜小 / a⇔A */
@@ -971,9 +980,9 @@ static uint8_t flick_last_mark;             /* 直前の 1 文字の濁点など
 static uint8_t flick_tilt;                  /* 行キーを押している間に倒した方向 (joy_dir_t、0 = 倒していない) */
 static uint8_t flick_guard;                 /* 0 = この押下でまだ文字を出していない。戻して出した直後は、1 になるまで倒しを無視する (1 のまま残る = 離しても出さない) */
 
-/* 行ごとの子音 (あ〜ら行)、濁点の子音 (KC_X = 小文字)、段の母音。すべてキーコード */
-static const uint8_t flick_cons[] PROGMEM  = { KC_NO, KC_K, KC_S, KC_T, KC_N, KC_H, KC_M, KC_Y, KC_R };
-static const uint8_t flick_dak[] PROGMEM   = { KC_X, KC_G, KC_Z, KC_D, KC_NO, KC_B, KC_NO, KC_X, KC_NO };
+/* 行ごとの子音 (あ〜ら行、最後は「わ」)、濁点の子音 (KC_X = 小文字)、段の母音。すべてキーコード */
+static const uint8_t flick_cons[] PROGMEM  = { KC_NO, KC_K, KC_S, KC_T, KC_N, KC_H, KC_M, KC_Y, KC_R, KC_W };
+static const uint8_t flick_dak[] PROGMEM   = { KC_X, KC_G, KC_Z, KC_D, KC_NO, KC_B, KC_NO, KC_X, KC_NO, KC_X };
 static const uint8_t flick_vowel[] PROGMEM = { KC_A, KC_I, KC_U, KC_E, KC_O };
 /* 記号 (JIS 配列)。並びは 倒さない / 左 / 上 / 右 / 下。bit6 = Shift。
  * 0xF0 以上は 2 つのキーを続けて送る (flick_pair の何組目か)。 */
@@ -981,16 +990,15 @@ static const uint8_t flick_vowel[] PROGMEM = { KC_A, KC_I, KC_U, KC_E, KC_O };
 static const uint8_t flick_sym[6][5] PROGMEM = {
     { KC_COMM, KC_DOT, FS(KC_SLSH), FS(KC_1), 0xF0 },          /* 0 かな User 11: 、 。 ? ! … */
     { KC_DOT, KC_COMM, FS(KC_SLSH), FS(KC_1), KC_NO },         /* 1 英字 User 11: . , ? !     */
-    { 0xF3, 0xF2, 0xF1, KC_MINS, FS(KC_EQL) },                 /* 2 かな User 10: わ を ん ー 〜 */
+    { KC_NO, 0xF2, 0xF1, KC_MINS, FS(KC_EQL) },                /* 2 かな User 10: (わ) を ん ー 〜 */
     { FS(KC_7), FS(KC_2), KC_QUOT, KC_SCLN, KC_0 },            /* 3 英字 User 10: ' " : ; 0   */
     { KC_NO, FS(KC_8), KC_NO, FS(KC_9), KC_NO },               /* 4 かな User 7 : (や) （ (ゆ) ） (よ) */
     { KC_LBRC, KC_MINS, FS(KC_INT1), KC_SLSH, KC_1 },          /* 5 英字 User 0 : @ - _ / 1   */
 };
-static const uint8_t flick_pair[4][2] PROGMEM = {
+static const uint8_t flick_pair[3][2] PROGMEM = {
     { KC_Z, KC_DOT },   /* … (ローマ字入力の「z.」) */
     { KC_N, KC_N },     /* ん */
     { KC_W, KC_O },     /* を */
-    { KC_W, KC_A },     /* わ */
 };
 
 static void flick_tap(uint8_t kc, bool shift) {
@@ -1011,15 +1019,15 @@ static bool flick_out(uint8_t code, uint8_t mark) {
         flick_tap((uint8_t)(KC_A + row * 3 + (row > 5) + d), mark & 1);
         return true;
     }
-    /* row 0〜8 = あ〜ら行、d 0〜4 = あ〜お段 */
+    /* row 0〜8 = あ〜ら行、9 = わ (d は 0 だけ)、d 0〜4 = あ〜お段 */
     uint8_t c = pgm_read_byte(&flick_cons[row]);
     uint8_t a = pgm_read_byte(&flick_dak[row]);
     if (a) {
-        uint8_t n = (c == KC_H || (c == KC_T && d == 2)) ? 3 : 2;   /* は行と「つ」は 3 段階、ほかは 2 段階 */
+        uint8_t n = (c == KC_H || (d == 2 && (c == KC_T || !c))) ? 3 : 2;   /* は行と「つ」「う」は 3 段階、ほかは 2 段階 */
         while (mark >= n) mark -= n;
         if (mark) {
-            if (a == KC_X || (n == 3 && c == KC_T && mark == 1)) tap_code(KC_X);   /* 小文字 */
-            else if (mark == 2 && c == KC_H) c = KC_P;
+            if (mark == 2 && c != KC_T) c = c ? KC_P : KC_V;   /* ぱ行、ゔ */
+            else if (a == KC_X || (n == 3 && c == KC_T && mark == 1)) tap_code(KC_X);   /* 小文字 */
             else c = a;
         }
     }
@@ -1034,8 +1042,10 @@ static void flick_emit(uint8_t i, uint8_t dir) {
     uint8_t t = FLICK_NONE;                           /* 記号の表の行 */
     flick_last = FLICK_NONE;
     if ((get_mods() | get_oneshot_mods()) & (MOD_MASK_CTRL | MOD_MASK_ALT | MOD_MASK_GUI)) return;   /* ショートカットとして送らない */
-    if (i >= FLICK_KEY_WA) {
-        t = (uint8_t)((i == FLICK_KEY_WA ? 2 : 0) + flick_alpha);   /* わ / 句読点のキーは全部表から出す */
+    if (i == FLICK_KEY_WA && !(d | flick_alpha)) {
+        i = 9;   /* 「わ」は ゛゜小 で「ゎ」にできるよう、行の文字として出す (flick_cons の最後) */
+    } else if (i >= FLICK_KEY_WA) {
+        t = (uint8_t)((i == FLICK_KEY_WA ? 2 : 0) + flick_alpha);   /* わ / 句読点のキーは全部表から出す (「わ」以外) */
     } else if (flick_alpha ? (i == 0) : (i == FLICK_KEY_YA && (d & 1))) {
         t = (uint8_t)(4 + flick_alpha);
     }
@@ -1072,7 +1082,7 @@ void joy_flick_toggle(void) {
 
 /* キー入力の処理 (gbc24.c の process_record_kb から press / release の両方で呼ぶ)。処理したら true */
 bool joy_flick_process(uint16_t keycode, bool pressed) {
-    uint16_t k = keycode - QK_USER;
+    uint16_t k = keycode - FLICK_KEY_FIRST;
     uint8_t  i = k < FLICK_KEY_COUNT ? (uint8_t)k + 1 : 0;   /* 行キー + 1 (0 = 行キー以外) */
     uint8_t  h = flick_hold & 0x7F;                          /* 押している行キー + 1 */
     /* 行キーを離したとき。離す前にほかのキー (行キー以外も) を押したときも、打った順になるよう、前の文字をここで先に出す */
