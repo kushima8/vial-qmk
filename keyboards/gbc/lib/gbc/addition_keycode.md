@@ -18,13 +18,13 @@ RemapまたはVIAでキーに割り当ててご使用ください（Vial版の�
 | `JOY_DZ_UP` | 現在のモードのデッドゾーンを広げる（鈍くする） |
 | `JOY_DZ_DN` | 現在のモードのデッドゾーンを狭める（敏感にする） |
 | `JOY_DZ_RST` | 現在のモードのデッドゾーンを初期値に戻す |
+| `CONFIG_SHOW` | 現在の設定値をテキストとして入力する（Pro Micro版のVial版ファームウェア `vial_gbc24_joystick_TDoff_OLEDon.hex` では使えません） |
 | `JOY_CALIBRATION` | 短押し：キャリブレーション開始／確定、2秒長押し：初期設定に戻す（「キャリブレーション」参照） |
 | `JOY_DIAG` | デジタルモードの斜め入力を切り替える（オフ → 角度 → 軸別 → オフ。「斜め入力」参照） |
 | `JOY_TH_UP` | 斜めしきい値を上げる（斜めに入りにくくする。軸別のときだけ） |
 | `JOY_TH_DN` | 斜めしきい値を下げる（斜めに入りやすくする。軸別のときだけ） |
 | `JOY_TH_RST` | 斜めしきい値を初期値（25%）に戻す（軸別のときだけ） |
 | `FLICK_AA` | フリック入力のかな／英字を切り替える（「フリック入力」参照） |
-| `CONFIG_SHOW` | 現在の設定値をテキストとして入力する（Pro Micro版のVial版ファームウェア `vial_gbc24_joystick_TDoff_OLEDon.hex` では使えません） |
 
 ### 入力モード
 
@@ -405,12 +405,12 @@ eeprom          saved
 | `SCRL_MO` | 押している間だけスクロールモード |
 | `SCRL_DVI` | スクロール除数を1つ上げる（最大 7 = 1/64、最も遅い） |
 | `SCRL_DVD` | スクロール除数を1つ下げる（最小 1 = 1/1、最も速い） |
-| `SCRL_SNAP_VRT` | スクロールスナップを垂直方向に固定 |
-| `SCRL_SNAP_HOR` | スクロールスナップを水平方向に固定 |
-| `SCRL_SNAP_FRE` | スクロールスナップを無効化（自由スクロール） |
 | `AML_TO` | 自動マウスレイヤーのON/OFFを切り替え |
 | `AML_I50` | 自動マウスレイヤーのタイムアウトを50ms増加（最大1000ms） |
 | `AML_D50` | 自動マウスレイヤーのタイムアウトを50ms減少（最小100ms） |
+| `SCRL_SNAP_VRT` | スクロールスナップを垂直方向に固定 |
+| `SCRL_SNAP_HOR` | スクロールスナップを水平方向に固定 |
+| `SCRL_SNAP_FRE` | スクロールスナップを無効化（自由スクロール） |
 | `CONFIG_SHOW` | 現在の設定値をテキストとして入力する |
 
 ### 設定の保存・リセット
@@ -573,13 +573,13 @@ Vialでは、次の短い名前がキーの上に2行で表示されます（例
 | `JOY_DZ_UP` | Joy DZ+ |
 | `JOY_DZ_DN` | Joy DZ- |
 | `JOY_DZ_RST` | Joy DZRst |
+| `CONFIG_SHOW` | Config Show |
 | `JOY_CALIBRATION` | Joy Calib |
 | `JOY_DIAG` | Joy Diag |
 | `JOY_TH_UP` | Joy T+ |
 | `JOY_TH_DN` | Joy T- |
 | `JOY_TH_RST` | Joy TRst |
 | `FLICK_AA` | Flick Aa |
-| `CONFIG_SHOW` | Config Show |
 
 #### フリック入力の割り当て方（Vial）
 
@@ -627,12 +627,12 @@ Vialでは、次の短い名前がキーの上に2行で表示されます（例
 | `SCRL_MO` | Scrl MO |
 | `SCRL_DVI` | Scrl Div+ |
 | `SCRL_DVD` | Scrl Div- |
-| `SCRL_SNAP_VRT` | Snap Vert |
-| `SCRL_SNAP_HOR` | Snap Horz |
-| `SCRL_SNAP_FRE` | Snap Free |
 | `AML_TO` | AML TO |
 | `AML_I50` | AML +50 |
 | `AML_D50` | AML -50 |
+| `SCRL_SNAP_VRT` | Snap Vert |
+| `SCRL_SNAP_HOR` | Snap Horz |
+| `SCRL_SNAP_FRE` | Snap Free |
 | `CONFIG_SHOW` | Config Show |
 
 表示名とキーの説明は、[JSONフォルダ](https://github.com/kushima8/GBC24/tree/main/JSON)の `vial.json`（ジョイスティック用）と `vial_trackball.json`（トラックボール用）で決まっています。  
