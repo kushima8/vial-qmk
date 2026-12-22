@@ -9,7 +9,7 @@
 
 ## Vial 固有の設定
 
-* `VIAL_ENABLE = yes` (`rules.mk`)。追加キーコードは `vial.json` の `customKeycodes` で定義している(QMK版の `gbc24.json` と同じ名前・同じ順序)。
+* `VIAL_ENABLE = yes` (`rules.mk`)。追加キーコードは `vial.json` の `customKeycodes` で定義している(31 個目までは QMK版の `gbc24.json` と同じ順序。その後ろの 12 個はフリック入力の行キー)。容量節約のため `name` は書かない。Web版の Vial は英数字以外を表示できないので、`shortName` は英数字だけで書く。
 * Vial のアンロック操作: マトリクス (0,0) と (0,1) のキー(左上から1番目と2番目のキー)を同時に押す(`VIAL_UNLOCK_COMBO_ROWS` / `VIAL_UNLOCK_COMBO_COLS`)。
 * `QMK_SETTINGS = no`。QMK 版と機能を揃えるため Vial の「QMK Settings」は使えない (有効にすると keycode_config のスタブが外れ AVR 版がフラッシュに入らなくなる)。トラックボール構成の `AUTO_MOUSE_DELAY` は固定 200ms。
 
@@ -99,4 +99,4 @@ AVR 版はフラッシュが足りないため、構成ごとに次のように�
 
 * デフォルトは OLED 有効。ジョイスティック構成でタップダンスを使う場合は、`rules.mk` の `OLED_ENABLE = no` / `TAP_DANCE_ENABLE = yes` にしてビルドする。
 * トラックボール構成は【B】ブロックの `TAP_DANCE_ENABLE = yes` で有効になる。
-* 実測値 (avr-gcc 7.3.0): ジョイスティック + OLED + タップダンスは 30428/28672 で入らない。OLED のみ 28618、タップダンスのみ 28638、トラックボール + 両方 28406。ビルドの日時によって数バイト変わる。
+* 実測値 (avr-gcc 7.3.0): ジョイスティック + OLED + タップダンスは 30400/28672 で入らない。OLED のみ 28590、タップダンスのみ 28610、トラックボール + 両方 28322。ビルドの日時によって数バイト変わる。

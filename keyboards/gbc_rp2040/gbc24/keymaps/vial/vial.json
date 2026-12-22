@@ -130,51 +130,51 @@
         },
         {
             "title": "Flick @-_/",
-            "shortName": "あ"
+            "shortName": "A\n@-_/"
         },
         {
             "title": "Flick ABC",
-            "shortName": "か"
+            "shortName": "KA\nABC"
         },
         {
             "title": "Flick DEF",
-            "shortName": "さ"
+            "shortName": "SA\nDEF"
         },
         {
             "title": "Flick GHI",
-            "shortName": "た"
+            "shortName": "TA\nGHI"
         },
         {
             "title": "Flick JKL",
-            "shortName": "な"
+            "shortName": "NA\nJKL"
         },
         {
             "title": "Flick MNO",
-            "shortName": "は"
+            "shortName": "HA\nMNO"
         },
         {
             "title": "Flick PQRS",
-            "shortName": "ま"
+            "shortName": "MA\nPQRS"
         },
         {
             "title": "Flick TUV",
-            "shortName": "や"
+            "shortName": "YA\nTUV"
         },
         {
             "title": "Flick WXYZ",
-            "shortName": "ら"
+            "shortName": "RA\nWXYZ"
         },
         {
             "title": "Flick a/A",
-            "shortName": "゛゜小"
+            "shortName": "Mark\na/A"
         },
         {
             "title": "Flick '\":;",
-            "shortName": "わ"
+            "shortName": "WA\n'\":;"
         },
         {
             "title": "Flick .,?!",
-            "shortName": "、。?!"
+            "shortName": ".,?!\n.,?!"
         }
     ],
     "layouts": {

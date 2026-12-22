@@ -595,18 +595,18 @@ Vialでは、次の短い名前がキーの上に2行で表示されます（例
 
 | この説明書での名前 | Vialでの表示 | かな／英字 |
 |--------|--------------|------------|
-| `User 0` | あ | あ／@ |
-| `User 1` | か | か／ABC |
-| `User 2` | さ | さ／DEF |
-| `User 3` | た | た／GHI |
-| `User 4` | な | な／JKL |
-| `User 5` | は | は／MNO |
-| `User 6` | ま | ま／PQRS |
-| `User 7` | や | や／TUV |
-| `User 8` | ら | ら／WXYZ |
-| `User 9` | ゛゜小 | ゛゜小／a⇔A |
-| `User 10` | わ | わ／'":; |
-| `User 11` | 、。?! | 、。?!／.,?! |
+| `User 0` | A @-_/ | あ／@ |
+| `User 1` | KA ABC | か／ABC |
+| `User 2` | SA DEF | さ／DEF |
+| `User 3` | TA GHI | た／GHI |
+| `User 4` | NA JKL | な／JKL |
+| `User 5` | HA MNO | は／MNO |
+| `User 6` | MA PQRS | ま／PQRS |
+| `User 7` | YA TUV | や／TUV |
+| `User 8` | RA WXYZ | ら／WXYZ |
+| `User 9` | Mark a/A | ゛゜小／a⇔A |
+| `User 10` | WA '":; | わ／'":; |
+| `User 11` | .,?! .,?! | 、。?!／.,?! |
 
 かな／英字の切り替えキー（`FLICK_AA`）は、「Flick Aa」を割り当ててください。
 

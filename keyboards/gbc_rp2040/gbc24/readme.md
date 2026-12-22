@@ -11,7 +11,7 @@ ATmega32u4 版 (`keyboards/gbc/gbc24`) を RP2040 (KB2040 互換ピン配置) �
 
 ## Vial 固有の設定
 
-* `VIAL_ENABLE = yes` (`rules.mk`)。追加キーコードは `vial.json` の `customKeycodes` で定義している(QMK版の `gbc24.json` と同じ名前・同じ順序)。
+* `VIAL_ENABLE = yes` (`rules.mk`)。追加キーコードは `vial.json` の `customKeycodes` で定義している(31 個目までは QMK版の `gbc24.json` と同じ順序。その後ろの 12 個はフリック入力の行キー)。Pro Micro版の容量節約のため `name` は書かない。Web版の Vial は英数字以外を表示できないので、`shortName` は英数字だけで書く。
 * Vial のアンロック操作: マトリクス (0,0) と (0,1) のキー(左上から1番目と2番目のキー)を同時に押す(`VIAL_UNLOCK_COMBO_ROWS` / `VIAL_UNLOCK_COMBO_COLS`)。
 * `QMK_SETTINGS = no`。QMK 版と機能を揃えるため Vial の「QMK Settings」は使えない (有効にすると keycode_config のスタブが外れ AVR 版がフラッシュに入らなくなる)。トラックボール構成の `AUTO_MOUSE_DELAY` は固定 200ms。
 
