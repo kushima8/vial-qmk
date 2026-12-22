@@ -140,6 +140,7 @@
 #define JOY_DIAG_TH_MAX             50
 #define JOY_DIAG_TH_DEFAULT         25
 #define JOY_DIAG_TH_STEP             1
+#define JOY_DIAG_MINOR_MIN          24   /* 追加の方向を押す最小の倒し量 (正規化スケール、可動域の約 2.3%) */
 /* 正規化スケールでの斜めしきい値 (JOY_NORM_FULL × % / 100 を 16bit で近似: × 41 / 4 = × 10.25) */
 #define JOY_DIAG_TH_NORM       ((int16_t)(((uint16_t)joy.diag_th * 41) >> 2))
 _Static_assert(JOY_NORM_FULL == 1024, "JOY_DIAG_TH_NORM / 角度の判定は JOY_NORM_FULL = 1024 を前提にしている");
@@ -760,7 +761,8 @@ static uint8_t compute_dirs(uint16_t x, uint16_t y) {
                             ? (int16_t)(((uint16_t)abs(major) >> 2) * 106 >> 6)
                             : JOY_DIAG_TH_NORM;
         if (joy.last_dirs & DIR_BIT(sec)) th -= JOY_DIGITAL_HYST;
-        if (abs(minor) >= th) dirs |= DIR_BIT(sec);
+        /* 浅く倒したときはしきい値が小さくなるので、下限を付ける (まっすぐに戻せば必ず離れるように) */
+        if (abs(minor) >= th && abs(minor) >= JOY_DIAG_MINOR_MIN) dirs |= DIR_BIT(sec);
     }
     return dirs;
 }
@@ -992,9 +994,11 @@ static const uint8_t flick_pair[4][2] PROGMEM = {
 };
 
 static void flick_tap(uint8_t kc, bool shift) {
+    uint8_t m = get_mods();
     if (shift) register_code(KC_LSFT);
     tap_code(kc);
-    if (shift) unregister_code(KC_LSFT);
+    set_mods(m);   /* 元の修飾に戻す (左 Shift を押したまま打ったときに、離してしまわないように) */
+    send_keyboard_report();
 }
 
 /* 文字を 1 つ出す (code = 行 or グループ << 3 | 方向、mark = 濁点などの段階)。何も出さなければ false */
@@ -1311,16 +1315,13 @@ joy_cal_status_t joy_cal_status(void) {
     if (joy.cal_show && timer_elapsed(joy.cal_done_at) >= JOY_CAL_RESULT_SHOW_MS) {
         joy.cal_show = false;   /* 期限切れを記録し、タイマー巻き戻りで再表示されないようにする */
     }
-    if (joy.cal_show) {
-        switch (joy.cal_result) {
-            case JOY_CAL_RESULT_OK:     return JOY_CAL_STATUS_OK;
-            case JOY_CAL_RESULT_CENTER: return JOY_CAL_STATUS_CENTER_ONLY;
-            case JOY_CAL_RESULT_FAILED: return JOY_CAL_STATUS_FAILED;
-            case JOY_CAL_RESULT_RESET:  return JOY_CAL_STATUS_RESET;
-        }
-    }
+    /* 結果 (JOY_CAL_RESULT_*) と表示用の状態 (JOY_CAL_STATUS_*) は同じ順に並んでいるので、ずらすだけで変換できる */
+    if (joy.cal_show) return (joy_cal_status_t)(joy.cal_result + (JOY_CAL_STATUS_OK - JOY_CAL_RESULT_OK));
     return JOY_CAL_STATUS_IDLE;
 }
+_Static_assert(JOY_CAL_STATUS_CENTER_ONLY - JOY_CAL_STATUS_OK == JOY_CAL_RESULT_CENTER - JOY_CAL_RESULT_OK &&
+               JOY_CAL_STATUS_FAILED - JOY_CAL_STATUS_OK == JOY_CAL_RESULT_FAILED - JOY_CAL_RESULT_OK &&
+               JOY_CAL_STATUS_RESET - JOY_CAL_STATUS_OK == JOY_CAL_RESULT_RESET - JOY_CAL_RESULT_OK, "joy_cal_status: order of results");
 
 void joy_task(void) {
     joy_ee_flush();

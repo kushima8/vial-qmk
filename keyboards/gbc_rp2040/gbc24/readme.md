@@ -52,6 +52,7 @@ AVR 版と同じく `rules.mk` の【A】ジョイスティック /【B】トラ
     SRC += lib/gbc/gbc.c
     QUANTUM_LIB_SRC += spi_master.c
     OPT_DEFS += -DGBC_CORE_ENABLE
+    VIAL_JSON = $(KEYMAP_PATH)/vial_trackball.json
 
 ビルド:
 
@@ -60,7 +61,7 @@ AVR 版と同じく `rules.mk` の【A】ジョイスティック /【B】トラ
 ### trackball ビルドでの注意点
 
 * ハードウェア SPI が GP18(SCK)/GP19(MOSI) を使用するため、**ジョイスティックの押し込みスイッチ (GP19, GND=GP18) は併用不可**。押し込みの読み取り (`gbc24.c` の `matrix_init_kb` / `duplex_scan_raw_post_kb`) は `JOYSTICK_ENABLE` 時のみコンパイルされる。
-* `JOYSTICK_ENABLE = no` になるため、JOY_DIGI / JOY_MOUS / JOY_ANLG / JOY_SPD_UP / JOY_SPD_DN / JOY_DZ_UP / JOY_DZ_DN / JOY_DZ_RST キーコードは無効(キーマップは共通のままコンパイル可能)。
+* `JOYSTICK_ENABLE = no` になるため、JOY_DIGI / JOY_MOUS / JOY_ANLG / JOY_SPD_UP / JOY_SPD_DN / JOY_DZ_UP / JOY_DZ_DN / JOY_DZ_RST / JOY_CALIBRATION / JOY_DIAG / JOY_TH_UP / JOY_TH_DN / JOY_TH_RST / FLICK_AA キーコードは無効(キーマップは共通のままコンパイル可能)。
 * センサーへのアクセスとトラックボール用キーコード (BALL_CFG_RST など) の処理は `lib/gbc/gbc.c` が行う。gbc.c が custom pointing device driver を提供するため、`drivers/pmw3360/pmw3360_pointing_device_driver.c` は使わない。
 * `GBC_CORE_ENABLE` は gbc24.c 側の軸補正を無効化するためのフラグ (gbc.c 側で同じ向きの補正を行うため、二重に補正しないよう必ず定義する)。
 * RP2040 はフラッシュに余裕があるため LTO は不要。

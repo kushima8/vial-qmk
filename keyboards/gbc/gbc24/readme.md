@@ -45,16 +45,17 @@
     QUANTUM_LIB_SRC += spi_master.c
     LTO_ENABLE = yes
     OPT_DEFS += -DGBC_CORE_ENABLE
+    VIAL_JSON = $(KEYMAP_PATH)/vial_trackball.json
     TAP_DANCE_ENABLE = yes
 
 書き換え後は通常どおりビルドする:
 
-    make gbc/gbc24:default
+    make gbc/gbc24:vial
 
 ### trackball ビルドでの注意点
 
 * ハードウェア SPI が B1(SCK)/B2(MOSI) を使用するため、**ジョイスティックの押し込みスイッチ (B2, GND=B1) は併用不可**。押し込みの読み取り (`gbc24.c` の `matrix_init_kb` / `duplex_scan_raw_post_kb`) は `JOYSTICK_ENABLE` 時のみコンパイルされる。
-* `JOYSTICK_ENABLE = no` になるため、JOY_DIGI / JOY_MOUS / JOY_ANLG / JOY_SPD_UP / JOY_SPD_DN / JOY_DZ_UP / JOY_DZ_DN / JOY_DZ_RST キーコードは無効(キーマップは共通のままコンパイル可能)。
+* `JOYSTICK_ENABLE = no` になるため、JOY_DIGI / JOY_MOUS / JOY_ANLG / JOY_SPD_UP / JOY_SPD_DN / JOY_DZ_UP / JOY_DZ_DN / JOY_DZ_RST / JOY_CALIBRATION / JOY_DIAG / JOY_TH_UP / JOY_TH_DN / JOY_TH_RST / FLICK_AA キーコードは無効(キーマップは共通のままコンパイル可能)。
 * センサーへのアクセスとトラックボール用キーコード (BALL_CFG_RST など) の処理は `lib/gbc/gbc.c` が行う。gbc.c が custom pointing device driver を提供するため、`drivers/pmw3360/pmw3360_pointing_device_driver.c` は使わない。
 * `GBC_CORE_ENABLE` は gbc24.c 側の軸補正を無効化するためのフラグ (gbc.c 側で同じ向きの補正を行うため、二重に補正しないよう必ず定義する)。
 * トラックボールのカーソル移動はマウス HID として送信される。クリックは KC_MS_BTN1 等(MOUSEKEY)で行う。
@@ -98,4 +99,4 @@ AVR 版はフラッシュが足りないため、構成ごとに次のように�
 
 * デフォルトは OLED 有効。ジョイスティック構成でタップダンスを使う場合は、`rules.mk` の `OLED_ENABLE = no` / `TAP_DANCE_ENABLE = yes` にしてビルドする。
 * トラックボール構成は【B】ブロックの `TAP_DANCE_ENABLE = yes` で有効になる。
-* 実測値 (avr-gcc 7.3.0): ジョイスティック + OLED + タップダンスは 29914/28672 で入らない。OLED のみ 28166、タップダンスのみ 26696、トラックボール + 両方 27864。
+* 実測値 (avr-gcc 7.3.0): ジョイスティック + OLED + タップダンスは 30428/28672 で入らない。OLED のみ 28618、タップダンスのみ 28638、トラックボール + 両方 28406。ビルドの日時によって数バイト変わる。
