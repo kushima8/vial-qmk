@@ -137,15 +137,19 @@ void    joy_viewer_state(uint8_t *p);
 void    joy_viewer_config(uint8_t *p);
 void    joy_viewer_info(uint8_t *p);   /* 設定値の範囲 (18 バイト) */
 
-/* ---- フリック入力 ----
+#endif /* JOYSTICK_ENABLE */
+
+/* ---- フリック入力・トグル入力 (トラックボール構成でも使う。トラックボール構成はトグル入力だけ) ----
  * 行キー 12 個をスマホの 12 キーとして扱う
- * (Remap は User 0〜11 = QK_USER_0〜11、Vial は Flick Aa の後ろの 12 個 = 0x7E1F〜0x7E2A)。
+ * (Remap は User 0〜11 = QK_USER_0〜11、Vial は Flick Tog の後ろの 12 個 = 0x7E20〜0x7E2B)。
  * joy_flick_process() は process_record_kb から press / release の両方で呼ぶ (処理したら true)。
  * joy_flick_toggle() は かな ⇔ 英字 の切替 (gbc24.h の FLICK_AA を押したとき)。
- * joy_flick_state() は GBC24 Viewer 向け (状態応答の [15])。
+ * トグル入力 (同じ行キーの連打で次の文字) のオン ⇔ オフ (gbc24.h の FLICK_TOG) は、joy_flick_process() の中で処理する。
+ * joy_flick_state() は GBC24 Viewer 向け (状態応答の [15])。joy_flick_tog_state() も同じ ([24]。ジョイスティック構成だけ)。
+ * joy_flick_task() は連打の時間切れ (トラックボール構成だけ。ジョイスティック構成は joy_task() の中で見る)。
  */
 bool    joy_flick_process(uint16_t keycode, bool pressed);
 void    joy_flick_toggle(void);
 uint8_t joy_flick_state(void);
-
-#endif /* JOYSTICK_ENABLE */
+uint8_t joy_flick_tog_state(void);
+void    joy_flick_task(void);

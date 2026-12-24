@@ -98,8 +98,8 @@ JOYSTICK_ENABLE = yes
 #   keyboards/gbc_rp2040/
 #   ├── gbc24/                (this keyboard)
 #   └── lib/joystick_user/
-# ソース全体が #ifdef JOYSTICK_ENABLE で括られているため、
-# trackball ビルドでも追加したまま(空にコンパイルされる)で問題ない。
+# trackball ビルドでも追加したままにする。JOYSTICK_ENABLE = no のときは、
+# トグル入力 (行キーの連打で文字を入力する処理) だけがコンパイルされる。
 SRC      += joystick_user.c
 VPATH    += keyboards/gbc_rp2040/lib/joystick_user
 OPT_DEFS += -Ikeyboards/gbc_rp2040/lib/joystick_user

@@ -34,7 +34,8 @@
         { "name": "JOY_TH_UP",   "title": "斜めしきい値 上げる (斜めに入りにくく)", "shortName": "Joy\nT+" },
         { "name": "JOY_TH_DN",   "title": "斜めしきい値 下げる (斜めに入りやすく)", "shortName": "Joy\nT-" },
         { "name": "JOY_TH_RST",  "title": "斜めしきい値 リセット (25%)", "shortName": "Joy\nTRst" },
-        { "name": "FLICK_AA",    "title": "フリック入力 かな⇔英字 切替", "shortName": "Flick\nあa" }
+        { "name": "FLICK_AA",    "title": "フリック入力 かな⇔英字 切替", "shortName": "Flick\nあa" },
+        { "name": "FLICK_TOG",   "title": "フリック入力 トグル入力 オン⇔オフ", "shortName": "Flick\nTog" }
     ],
     "layouts": {
         "keymap": [

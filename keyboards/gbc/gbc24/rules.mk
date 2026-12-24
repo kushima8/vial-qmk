@@ -42,10 +42,10 @@ MAGIC_ENABLE = no  # 4 構成 (QMK/Vial x AVR/RP2040) で機能差を出さな�
 
 # Vial 本体は VIA より大きく、LTO を無効にするとフラッシュに収まらないため常に有効。
 # 有効時の実測値 (avr-gcc 7.3.0、OLED フォントは英数字のみの gbc24_font.c):
-#   ジョイスティック構成 (OLED 有効・タップダンス無効) 28638/28672
-#   ジョイスティック構成 (OLED 無効・タップダンス有効) 28666/28672
-#   トラックボール構成   (OLED 有効・タップダンス有効) 28322/28672
-# ジョイスティック構成は空きが少ない (OLED とタップダンスの両方は 30400 で入らない)。
+#   ジョイスティック構成 (OLED 有効・タップダンス無効) 28340/28672
+#   ジョイスティック構成 (OLED 無効・タップダンス有効) 28234/28672
+#   トラックボール構成   (OLED 有効・タップダンス有効) 28612/28672
+# どの構成も、下の「コンパイラの追加オプション」を付けて入っている。
 LTO_ENABLE = yes
 
 VIA_ENABLE = yes
@@ -112,10 +112,25 @@ JOYSTICK_ENABLE = yes
 #   keyboards/gbc/
 #   ├── gbc24/                (this keyboard)
 #   └── lib/joystick_user/
-# ソース全体が #ifdef JOYSTICK_ENABLE で括られているため、
-# trackball ビルドでも追加したまま(空にコンパイルされる)で問題ない。
+# trackball ビルドでも追加したままにする。JOYSTICK_ENABLE = no のときは、
+# トグル入力 (行キーの連打で文字を入力する処理) だけがコンパイルされる。
 SRC      += joystick_user.c
 VPATH    += keyboards/gbc/lib/joystick_user
 OPT_DEFS += -Ikeyboards/gbc/lib/joystick_user
+
+# ---------------------------------------------------------------------
+# コンパイラの追加オプション (フラッシュ節約用。Vial 版 AVR の 3 構成で共通)
+#
+# これを外すと、どの構成も 28672 バイトに入らない。
+# どれも命令の並べ方を変えるだけで、キーの動きは変わらない。
+# 1 つずつの意味・効き目・見直し方は readme.md の「コンパイラについて」を参照。
+# QMK 版と RP2040 版には要らない。
+# LTO (リンク時にまとめて最適化) なので、コンパイルとリンクの両方に渡すこと。
+# ---------------------------------------------------------------------
+GBC24_SIZE_OPTS := -fira-algorithm=priority -fno-early-inlining -fno-tree-loop-ivcanon -fno-tree-sink \
+                   -mstrict-X -fno-shrink-wrap -fno-move-loop-invariants -fno-gcse \
+                   -frename-registers -fno-tree-coalesce-vars -fno-expensive-optimizations
+OPT_DEFS += $(GBC24_SIZE_OPTS)
+LDFLAGS  += $(GBC24_SIZE_OPTS)
 
 VIAL_ENABLE = yes

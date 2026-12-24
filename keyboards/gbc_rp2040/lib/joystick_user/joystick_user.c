@@ -15,13 +15,13 @@
  */
 
 #include "joystick_user.h"
+#include "quantum.h"
 
 #ifdef JOYSTICK_ENABLE
 
 #include <stdlib.h>          /* abs */
 #include <stddef.h>          /* offsetof (joy_viewer_config) */
 #include <string.h>          /* memcpy (joy_viewer_config) */
-#include "quantum.h"
 #include "analog.h"
 #include "host.h"
 #include "joystick.h"
@@ -916,12 +916,17 @@ static void cleanup_current_mode(void) {
  * 公開 API
  * ============================================================ */
 
+#endif /* JOYSTICK_ENABLE */
+
 /* ============================================================
- * フリック入力
+ * フリック入力・トグル入力 (ここから「公開 API (続き)」の手前までは、トラックボール構成でも使う)
+ *
+ * トラックボール構成にはスティックがないので、文字を出す処理とトグル入力だけを入れる
+ * (下のほうの #else 側。FLICK_TOG は使わず、いつもトグル入力)。
  *
  * スマホの 12 キーと同じ並びを、行キー 12 個 (FLICK_KEY_FIRST から) で作る。
  *   QMK 版 (Remap): 「User 0」〜「User 11」(QK_USER_0 〜 11)
- *   Vial 版: 「User」タブの Flick Aa の後ろの 12 個 (QK_KB_30 の次から。0x7E1F 〜 0x7E2A)。
+ *   Vial 版: 「User」タブの Flick Tog の後ろの 12 個 (QK_KB_31 の次から。0x7E20 〜 0x7E2B)。
  *            Vial は QK_USER を一覧に出さないので、vial.json の customKeycodes に並べられる番号を使う
  * 以下の User 0 〜 11 は、どちらの版でも行キーの 1 個目 〜 12 個目のこと。
  * 行キーを押したままスティックを倒し、次のどちらかで倒した方向の文字を送る
@@ -951,6 +956,14 @@ static void cleanup_current_mode(void) {
  *   User 10  わ を ん ー 〜  ' " : ;  0
  *   User 11  、 。 ? ! …     . , ? !
  *
+ * トグル入力 (ガラケー式の連打): FLICK_TOG キー (gbc24.h) でオン ⇔ オフ。電源を入れた直後はオフ (保存しない)。
+ * オンの間は、同じ行キーを倒さずに続けて押すと、直前の 1 文字を消して次の文字に打ち直す
+ * (倒さない → 左 → 上 → 右 → 下 → 倒さない …。文字のない向きと、や行の（ ）は飛ばす)。
+ * 0.8〜1 秒 (FLICK_TOG_TIME) 空けるか、ほかのキーを押すと、次は新しい文字になる。
+ * オンの間もフリックは同じように使える。フリックで出した文字は、連打では変わらない。
+ * トラックボール構成では、行キーを押した時点で文字を出す。（ ）を出す方法がほかにないので、
+ * や行は や → ゆ → よ → （ → ） の順にする。
+ *
  * かな ⇔ 英字 は FLICK_AA キー (gbc24.h) で切り替える。切り替えと同時に
  * 「かな」(KC_LNG1) / 「英数」(KC_LNG2) も送り、IME をそろえる。電源を入れた直後は かな。
  *
@@ -959,8 +972,9 @@ static void cleanup_current_mode(void) {
  * その間の方向判定はデジタルモードの処理 (process_digital) を使う。
  * ============================================================ */
 
+#define FLICK_KEY_TOG         QK_KB_31       /* トグル入力 オン ⇔ オフ (gbc24.h の FLICK_TOG) */
 #ifdef VIAL_ENABLE
-#    define FLICK_KEY_FIRST (QK_KB + 31)   /* vial.json の customKeycodes の 32 個目 (FLICK_AA の次) */
+#    define FLICK_KEY_FIRST (QK_KB + 32)   /* vial.json の customKeycodes の 33 個目 (FLICK_TOG の次) */
 #else
 #    define FLICK_KEY_FIRST QK_USER        /* Remap の User 0 */
 #endif
@@ -972,15 +986,22 @@ static void cleanup_current_mode(void) {
 #define FLICK_WAIT        0x80 /* flick_hold: スティックが中心に戻るのを待っている (離したあと。前の行キーのあとに押したときは行キーと一緒に立つ。flick_wait も参照) */
 #define FLICK_NONE        0xFF
 #define FLICK_GUARD_POLLS 11   /* 文字を出した直後に倒しを無視する回数 + 1 (10ms ごと) */
+#define FLICK_TOG_TIME    4    /* トグル入力: 前の文字からこの時間 (256ms 単位、4 = 0.8〜1 秒) までに同じ行キーを押せば連打とみなす */
 #define FLICK_HOLD_POLLS  10   /* 前の文字を出してからこの回数 (10ms ごと) を過ぎても倒れていれば、わざと倒したままにしているとみなす */
 
 static uint8_t flick_hold;                  /* 押している行キー + 1 (0 = なし、FLICK_WAIT = 中心待ち) */
-static uint8_t flick_alpha;                 /* 0 かな / 1 英字 */
-static uint8_t flick_last = FLICK_NONE;     /* 直前の 1 文字 (行 or グループ << 3 | 方向) */
-static uint8_t flick_last_mark;             /* 直前の 1 文字の濁点などの段階 */
+#ifdef JOYSTICK_ENABLE
 static uint8_t flick_tilt;                  /* 行キーを押している間に倒した方向 (joy_dir_t、0 = 倒していない) */
 static uint8_t flick_guard;                 /* 0 = この押下でまだ文字を出していない。戻して出した直後は、1 になるまで倒しを無視する (1 のまま残る = 離しても出さない) */
 static uint8_t flick_wait;                  /* 前の文字の倒しが残っているとみなして、倒しを無視する残りの回数 */
+static bool    flick_toggle;                /* トグル入力 (同じ行キーの連打で次の文字) オン */
+#endif
+static uint8_t flick_alpha;                 /* 0 かな / 1 英字 */
+static uint8_t flick_last = FLICK_NONE;     /* 直前の 1 文字 (行 or グループ << 3 | 方向) */
+static uint8_t flick_last_mark;             /* 直前の 1 文字の濁点などの段階 */
+static uint8_t flick_tog;                   /* 連打とみなす行キー + 1 (直前に倒さずに出した行キー。0 = 次は新しい文字。トグル入力がオフの間も 0) */
+static uint8_t flick_tog_d;                 /* そのとき何番目の文字か */
+static uint8_t flick_tog_at;                /* 出した時刻 (256ms 単位) */
 
 /* 行ごとの子音 (あ〜ら行、最後は「わ」)、濁点の子音 (KC_X = 小文字)、段の母音。すべてキーコード */
 static const uint8_t flick_cons[] PROGMEM  = { KC_NO, KC_K, KC_S, KC_T, KC_N, KC_H, KC_M, KC_Y, KC_R, KC_W };
@@ -1003,7 +1024,7 @@ static const uint8_t flick_pair[3][2] PROGMEM = {
     { KC_W, KC_O },     /* を */
 };
 
-static void flick_tap(uint8_t kc, bool shift) {
+static __attribute__((noinline)) void flick_tap(uint8_t kc, bool shift) {
     uint8_t m = get_mods();
     if (shift) register_code(KC_LSFT);
     tap_code(kc);
@@ -1039,11 +1060,10 @@ static bool flick_out(uint8_t code, uint8_t mark) {
 }
 
 /* 行キー i (0〜11、゛゜小 以外) を方向 dir (joy_dir_t) で 1 文字出す */
-static void flick_emit(uint8_t i, uint8_t dir) {
-    uint8_t d = dir ? (uint8_t)((dir & 3) + 1) : 0;   /* 0 中心 / 1 左 / 2 上 / 3 右 / 4 下 */
+static bool flick_emit(uint8_t i, uint8_t d) {   /* d: 0 中心 / 1 左 / 2 上 / 3 右 / 4 下 */
     uint8_t t = FLICK_NONE;                           /* 記号の表の行 */
     flick_last = FLICK_NONE;
-    if ((get_mods() | get_oneshot_mods()) & (MOD_MASK_CTRL | MOD_MASK_ALT | MOD_MASK_GUI)) return;   /* ショートカットとして送らない */
+    if ((get_mods() | get_oneshot_mods()) & (MOD_MASK_CTRL | MOD_MASK_ALT | MOD_MASK_GUI)) return false;   /* ショートカットとして送らない */
     if (i == FLICK_KEY_WA && !(d | flick_alpha)) {
         i = 9;   /* 「わ」は ゛゜小 で「ゎ」にできるよう、行の文字として出す (flick_cons の最後) */
     } else if (i >= FLICK_KEY_WA) {
@@ -1059,12 +1079,12 @@ static void flick_emit(uint8_t i, uint8_t dir) {
             kc = pgm_read_byte(p + 1);
         }
         flick_tap(kc & (uint8_t)~0x40, kc & 0x40);
-        return;
+        return kc;
     }
     if (flick_alpha) {
         if (d == 4) {   /* 英字の下 = 数字 2〜9 (゛゜小 の対象にしない) */
             tap_code((uint8_t)(KC_1 + i));
-            return;
+            return true;
         }
         i--;   /* か〜ら = ABC〜WXYZ */
     }
@@ -1072,7 +1092,9 @@ static void flick_emit(uint8_t i, uint8_t dir) {
     if (flick_out(code, 0)) {
         flick_last      = code;
         flick_last_mark = 0;
+        return true;
     }
+    return false;
 }
 
 /* かな ⇔ 英字 の切替 (FLICK_AA キーを押したとき) */
@@ -1080,6 +1102,27 @@ void joy_flick_toggle(void) {
     flick_alpha ^= 1;
     flick_last = FLICK_NONE;
     tap_code((uint8_t)(KC_LNG1 + flick_alpha));   /* かな = KC_LNG1、英数 = KC_LNG2 */
+}
+
+#ifdef JOYSTICK_ENABLE
+
+/* 押している行キー h (行キー + 1) の文字を出す。トグル入力がオンで、1 秒以内に同じキーを倒さずに押したら次の文字に打ち直す */
+static void flick_send(uint8_t h, uint8_t dir) {
+    uint8_t d = dir ? (uint8_t)((dir & 3) + 1) : 0;
+    if (!dir && flick_tog) {
+        tap_code(KC_BSPC);
+        d = flick_tog_d;
+        do {
+            if (h == FLICK_KEY_YA + 1 && !flick_alpha) d++;   /* や行は（ ）を飛ばす */
+            if (++d > 4) d = 0;
+        } while (!flick_emit(h - 1, d) && d);   /* 文字のない向きは飛ばす。中心まで来たら必ず終わる */
+    } else if (!flick_emit(h - 1, d) || dir) {
+        h = 0;   /* 何も出していない / フリックで出した文字は、連打で変えない */
+    }
+    if (!flick_toggle) h = 0;
+    flick_tog    = h;
+    flick_tog_d  = d;
+    flick_tog_at = (uint8_t)(joy.last_poll >> 8);
 }
 
 /* キー入力の処理 (gbc24.c の process_record_kb から press / release の両方で呼ぶ)。処理したら true */
@@ -1092,14 +1135,17 @@ bool joy_flick_process(uint16_t keycode, bool pressed) {
         flick_hold = FLICK_WAIT;
         flick_wait = FLICK_HOLD_POLLS;
         if (flick_tilt || !flick_guard) {
-            flick_emit(h - 1, flick_tilt);   /* 倒したまま離した / 一度も倒さずに離した */
+            flick_send(h, flick_tilt);   /* 倒したまま離した / 一度も倒さずに離した */
         }
     }
     if (!pressed) return i;
+    if (i != flick_tog) flick_tog = 0;   /* 続けて同じ行キーを押したときだけ、連打とみなす */
     if (!i) {
         /* ほかのキーを押したら、゛゜小 で打ち直す対象をなくす (BS やカーソル移動のあとに誤って消さない) */
         flick_last = FLICK_NONE;
-        return false;
+        if (keycode != FLICK_KEY_TOG) return false;
+        flick_toggle ^= 1;   /* トグル入力 オン ⇔ オフ */
+        return true;
     }
     if (i == FLICK_KEY_MARK + 1) {   /* ゛゜小 / a⇔A: 直前の 1 文字を消して打ち直す */
         if (flick_last != FLICK_NONE) {
@@ -1137,7 +1183,7 @@ static bool flick_task(uint8_t dirs) {
         uint8_t dir = flick_tilt;
         flick_tilt  = 0;
         flick_guard = FLICK_GUARD_POLLS;
-        flick_emit(flick_hold - 1, dir);
+        flick_send(flick_hold, dir);
     }
     return true;
 }
@@ -1148,6 +1194,69 @@ static bool flick_task(uint8_t dirs) {
 uint8_t joy_flick_state(void) {
     return (uint8_t)(flick_alpha << 7 | flick_tilt << 4 | (flick_hold & 0x0F));
 }
+
+/* GBC24 Viewer 向けの、トグル入力の状態 (状態応答の [24])。
+ *   bit0-3 = 直前に出した行キー + 1 (0 = 次は新しい文字。オフの間も 0)、bit4-6 = その文字の位置 (0 中央 / 1 左 / 2 上 / 3 右 / 4 下)
+ * 同じ行キーを押している間は、離すとこの次の文字になる (文字を出すのは離したとき) */
+uint8_t joy_flick_tog_state(void) {
+    return (uint8_t)(flick_tog | flick_tog_d << 4);
+}
+
+#else /* トラックボール構成: トグル入力だけ */
+
+/* キー入力の処理 (gbc24.c の process_record_kb から press / release の両方で呼ぶ)。処理したら true */
+bool joy_flick_process(uint16_t keycode, bool pressed) {
+    uint16_t k = keycode - FLICK_KEY_FIRST;
+    uint8_t  i = k < FLICK_KEY_COUNT ? (uint8_t)k + 1 : 0;   /* 行キー + 1 (0 = 行キー以外) */
+    if (!pressed) {
+        if (i == flick_hold) flick_hold = 0;
+        return i;
+    }
+    flick_hold = i;
+    if (i != flick_tog) flick_tog = 0;   /* 続けて同じ行キーを押したときだけ、連打とみなす */
+    if (!i) {
+        flick_last = FLICK_NONE;   /* ほかのキーを押したら、゛゜小 で打ち直す対象をなくす */
+        return false;
+    }
+    if (i == FLICK_KEY_MARK + 1) {   /* ゛゜小 / a⇔A: 直前の 1 文字を消して打ち直す */
+        if (flick_last != FLICK_NONE) {
+            tap_code(KC_BSPC);
+            flick_out(flick_last, ++flick_last_mark);
+        }
+        return true;
+    }
+    uint8_t d = 0;
+    if (flick_tog) {   /* 直前の 1 文字を消して、次の文字に打ち直す */
+        tap_code(KC_BSPC);
+        d = flick_tog_d;
+        do {
+            bool ya = (i == FLICK_KEY_YA + 1 && !flick_alpha);
+            if (ya) d++;                       /* や → ゆ → よ → （ → ） (位置は 0 2 4 1 3) */
+            if (++d > 4) d -= ya ? 5 : d;
+        } while (!flick_emit(i - 1, d) && d);   /* 文字のない位置は飛ばす。中央まで来たら必ず終わる */
+    } else if (!flick_emit(i - 1, 0)) {
+        i = 0;   /* 何も出していない */
+    }
+    flick_tog    = i;
+    flick_tog_d  = d;
+    flick_tog_at = (uint8_t)(timer_read() >> 8);
+    return true;
+}
+
+/* 連打の時間切れ (gbc24.c の housekeeping_task_kb から毎回呼ぶ。時計が 65 秒で一周しても間違えない) */
+void joy_flick_task(void) {
+    if ((uint8_t)((uint8_t)(timer_read() >> 8) - flick_tog_at) >= FLICK_TOG_TIME) flick_tog = 0;
+}
+
+/* GBC24 Viewer 向けの状態 (状態応答の [15])。bit4-6 は、倒している方向の代わりに、いま出した文字の位置
+ * (0 中央 / 1 左 / 2 上 / 3 右 / 4 下) */
+uint8_t joy_flick_state(void) {
+    return (uint8_t)(flick_alpha << 7 | flick_tog_d << 4 | flick_hold);
+}
+
+#endif /* JOYSTICK_ENABLE */
+
+#ifdef JOYSTICK_ENABLE
 
 /* 起動時 (と長押しリセット時) の中心自動取得: 複数回サンプリングして平均を
  * センター値とする。約 32ms ブロックする。 */
@@ -1366,6 +1475,7 @@ void joy_task(void) {
     uint16_t elapsed  = timer_elapsed(joy.last_poll);
     if (elapsed < interval) return;
     joy.last_poll = timer_read();
+    if ((uint8_t)((uint8_t)(joy.last_poll >> 8) - flick_tog_at) >= FLICK_TOG_TIME) flick_tog = 0;   /* 時間切れ (毎回見るので、時計が 65 秒で一周しても間違えない) */
 
     uint16_t x = analogReadPin(JOY_X_PIN);
     uint16_t y = analogReadPin(JOY_Y_PIN);

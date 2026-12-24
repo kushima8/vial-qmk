@@ -203,6 +203,8 @@ void keyboard_post_init_kb(void) {
 void housekeeping_task_kb(void) {
 #ifdef JOYSTICK_ENABLE
     joy_task();
+#else
+    joy_flick_task();
 #endif
 }
 
@@ -285,8 +287,9 @@ static bool gbc24_viewer_fill(uint8_t *data, uint8_t length) {
         data[12] = get_mods();
         data[13] = viewer_enc[0];
         data[14] = viewer_enc[1];
+        data[15] = joy_flick_state();       /* フリック入力: かな / 英字、押している行キー、選んでいる文字 */
 #    if defined(JOYSTICK_ENABLE)
-        data[15] = joy_flick_state();   /* フリック入力: かな / 英字、押している行キー、倒している方向 */
+        data[24] = joy_flick_tog_state();   /* トグル入力: 直前に出した文字 */
 #    endif
 #    if defined(TAP_DANCE_ENABLE) && defined(VIAL_TAP_DANCE_ENTRIES)
         /* 進行中 (タップ回数が 1 以上) のタップダンスを 1 つ返す。
@@ -307,11 +310,7 @@ static bool gbc24_viewer_fill(uint8_t *data, uint8_t length) {
 #    endif
     } else if (cmd == GBC24_VIEWER_CMD_INFO) {
         data[5]  = VIEWER_MCU;
-#    if defined(JOYSTICK_ENABLE)
-        data[6]  = VIEWER_F_OLED | VIEWER_F_TD | VIEWER_F_OSM | VIEWER_F_AML | 0x10;   /* 0x10 = フリック入力 */
-#    else
-        data[6]  = VIEWER_F_OLED | VIEWER_F_TD | VIEWER_F_OSM | VIEWER_F_AML;
-#    endif
+        data[6]  = VIEWER_F_OLED | VIEWER_F_TD | VIEWER_F_OSM | VIEWER_F_AML | 0x30;   /* 0x10 = フリック入力、0x20 = トグル入力 (gbc24.h の情報 [6] を参照) */
         data[7]  = VIEWER_DATE2(2);
         data[8]  = VIEWER_DATE2(5);
         data[9]  = VIEWER_DATE2(8);
@@ -368,12 +367,10 @@ bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
         return false;
     }
 #endif
-#ifdef JOYSTICK_ENABLE
-    /* フリック入力の行キー。press / release の両方を渡す */
+    /* フリック入力・トグル入力の行キー。press / release の両方を渡す */
     if (joy_flick_process(keycode, record->event.pressed)) {
         return false;
     }
-#endif
 #ifdef JOYSTICK_ENABLE
     /* 長押し判定のため press / release の両方を渡す */
     if (keycode == JOY_CALIBRATION) {
@@ -397,8 +394,8 @@ bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
         case JOY_TH_UP:
         case JOY_TH_DN:
         case JOY_TH_RST: joy_diag_key((uint8_t)(keycode - JOY_DIAG)); return false;
-        case FLICK_AA:   joy_flick_toggle();             return false;
 #endif
+        case FLICK_AA:   joy_flick_toggle();             return false;
 #ifndef GBC24_NO_CONFIG_SHOW
         case CONFIG_SHOW: send_config_status();          return false;
 #else

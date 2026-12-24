@@ -125,55 +125,59 @@
             "shortName": "Joy\nTRst"
         },
         {
-            "title": "Joystick only",
+            "title": "Flick Kana/ABC",
             "shortName": "Flick\nAa"
         },
         {
             "title": "Joystick only",
+            "shortName": "Flick\nTog"
+        },
+        {
+            "title": "Flick @-_/",
             "shortName": "A\n@-_/"
         },
         {
-            "title": "Joystick only",
+            "title": "Flick ABC",
             "shortName": "KA\nABC"
         },
         {
-            "title": "Joystick only",
+            "title": "Flick DEF",
             "shortName": "SA\nDEF"
         },
         {
-            "title": "Joystick only",
+            "title": "Flick GHI",
             "shortName": "TA\nGHI"
         },
         {
-            "title": "Joystick only",
+            "title": "Flick JKL",
             "shortName": "NA\nJKL"
         },
         {
-            "title": "Joystick only",
+            "title": "Flick MNO",
             "shortName": "HA\nMNO"
         },
         {
-            "title": "Joystick only",
+            "title": "Flick PQRS",
             "shortName": "MA\nPQRS"
         },
         {
-            "title": "Joystick only",
+            "title": "Flick TUV",
             "shortName": "YA\nTUV"
         },
         {
-            "title": "Joystick only",
+            "title": "Flick WXYZ",
             "shortName": "RA\nWXYZ"
         },
         {
-            "title": "Joystick only",
+            "title": "Flick a/A",
             "shortName": "Mark\na/A"
         },
         {
-            "title": "Joystick only",
+            "title": "Flick '\":;",
             "shortName": "WA\n'\":;"
         },
         {
-            "title": "Joystick only",
+            "title": "Flick .,?!",
             "shortName": ".,?!\n.,?!"
         }
     ],
