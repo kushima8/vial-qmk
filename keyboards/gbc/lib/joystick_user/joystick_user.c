@@ -969,9 +969,10 @@ static void cleanup_current_mode(void) {
 #define FLICK_KEY_MARK    9    /* ゛゜小 / a⇔A */
 #define FLICK_KEY_WA      10   /* わ行 / 記号 */
 #define FLICK_KEY_PUNCT   11   /* 句読点 */
-#define FLICK_WAIT        0x80 /* flick_hold: スティックが中心に戻るのを待っている (離したあと。前の行キーのあとに押したときは行キーと一緒に立つ) */
+#define FLICK_WAIT        0x80 /* flick_hold: スティックが中心に戻るのを待っている (離したあと。前の行キーのあとに押したときは行キーと一緒に立つ。flick_wait も参照) */
 #define FLICK_NONE        0xFF
 #define FLICK_GUARD_POLLS 11   /* 文字を出した直後に倒しを無視する回数 + 1 (10ms ごと) */
+#define FLICK_HOLD_POLLS  10   /* 前の文字を出してからこの回数 (10ms ごと) を過ぎても倒れていれば、わざと倒したままにしているとみなす */
 
 static uint8_t flick_hold;                  /* 押している行キー + 1 (0 = なし、FLICK_WAIT = 中心待ち) */
 static uint8_t flick_alpha;                 /* 0 かな / 1 英字 */
@@ -979,6 +980,7 @@ static uint8_t flick_last = FLICK_NONE;     /* 直前の 1 文字 (行 or グル
 static uint8_t flick_last_mark;             /* 直前の 1 文字の濁点などの段階 */
 static uint8_t flick_tilt;                  /* 行キーを押している間に倒した方向 (joy_dir_t、0 = 倒していない) */
 static uint8_t flick_guard;                 /* 0 = この押下でまだ文字を出していない。戻して出した直後は、1 になるまで倒しを無視する (1 のまま残る = 離しても出さない) */
+static uint8_t flick_wait;                  /* 前の文字の倒しが残っているとみなして、倒しを無視する残りの回数 */
 
 /* 行ごとの子音 (あ〜ら行、最後は「わ」)、濁点の子音 (KC_X = 小文字)、段の母音。すべてキーコード */
 static const uint8_t flick_cons[] PROGMEM  = { KC_NO, KC_K, KC_S, KC_T, KC_N, KC_H, KC_M, KC_Y, KC_R, KC_W };
@@ -1088,6 +1090,7 @@ bool joy_flick_process(uint16_t keycode, bool pressed) {
     /* 行キーを離したとき。離す前にほかのキー (行キー以外も) を押したときも、打った順になるよう、前の文字をここで先に出す */
     if (h && (pressed || i == h)) {
         flick_hold = FLICK_WAIT;
+        flick_wait = FLICK_HOLD_POLLS;
         if (flick_tilt || !flick_guard) {
             flick_emit(h - 1, flick_tilt);   /* 倒したまま離した / 一度も倒さずに離した */
         }
@@ -1106,7 +1109,8 @@ bool joy_flick_process(uint16_t keycode, bool pressed) {
         return true;
     }
     cleanup_current_mode();   /* デジタルの方向キーは joy_task() の先頭で離れる */
-    /* 前の行キーのあと (中心待ち) なら、スティックが中心に戻ってから倒しを見る */
+    /* 前の行キーのあと (中心待ち) なら、スティックが中心に戻ってから倒しを見る。
+     * 前の文字から 0.1 秒を過ぎても倒したままなら、その向きの文字にする (flick_task) */
     flick_hold |= i;
     flick_tilt  = 0;
     flick_guard = 0;
@@ -1118,8 +1122,14 @@ bool joy_flick_process(uint16_t keycode, bool pressed) {
 static bool flick_task(uint8_t dirs) {
     if (!flick_hold) return false;
     if (flick_hold & FLICK_WAIT) {
-        if (!dirs) flick_hold &= 0x7F;   /* 中心に戻った (離したあとなら通常の入力に戻す) */
-    } else if (flick_guard > 1) {
+        if (dirs) {
+            if (flick_wait) flick_wait--;
+            if (flick_wait || flick_hold == FLICK_WAIT) return true;   /* 前の文字の倒しが残っている / 行キーを押していない */
+        }
+        flick_hold &= 0x7F;       /* 中心に戻った (離したあとなら通常の入力に戻す) か、時間を過ぎても倒したまま (ここから倒しを見る) */
+        if (!dirs) return true;
+    }
+    if (flick_guard > 1) {
         flick_guard--;               /* 文字を出した直後は、跳ね返りを拾わない */
     } else if (dirs) {
         flick_tilt = joy.last_dir;   /* 最後に倒していた方向を覚える */
